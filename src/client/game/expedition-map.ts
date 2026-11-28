@@ -21,6 +21,7 @@ import { navigate } from '../nav.ts';
 import { setTrack } from '../sound.ts';
 import { goldNote } from '../town-ui.ts';
 import { current, group, retreat, takeChest, toTown } from './crawl.ts';
+import { partyGambits } from './gambit-ui.ts';
 import { chestScreen, infoScreen } from './notices.ts';
 
 // What the map's 3D look (town3d/map3d.ts) draws over this window, which stays under it unseen
@@ -209,6 +210,12 @@ export function expeditionScreen(exp: Expedition) {
     if (act) (row.disabled ? infoRow : row).focus();
   };
   const infoRow = commandRow('blue', t('Informações', 'Information'), () => infoScreen(() => infoRow.focus()));
+  const gambitRow: HTMLButtonElement = commandRow('blue', 'Gambit', () =>
+    partyGambits(
+      exp.party.map((h) => h.id),
+      () => gambitRow.focus(),
+    ),
+  );
   // the 2nd tap confirms: going back ends the descent (decision 32), alive, so its gold goes home whole
   const backRow = commandRow('bronze', t('Voltar à cidade', 'Back to town'), (e: Event) => {
     const again = t(
@@ -282,7 +289,7 @@ export function expeditionScreen(exp: Expedition) {
       ),
       partyBox(exp),
       info,
-      el('div', { class: 'menu-actions camp-list command-list map-commands' }, travelRow, infoRow, backRow),
+      el('div', { class: 'menu-actions camp-list command-list map-commands' }, travelRow, infoRow, gambitRow, backRow),
     ],
     { fixed: true, note: goldNote(t('Ouro achado', 'Gold found'), descentGold(exp)) },
   );

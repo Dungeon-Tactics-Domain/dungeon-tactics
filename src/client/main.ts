@@ -1,25 +1,28 @@
-// The Game of one battle: wires the battle (rules), the scene (Three), the HUD (DOM) and the input. Owns the turn loop: the player acts
-// through the HUD; on the enemy turn the AI plays on its own, one unit at a time, with a pause so it can be read.
+// The Game of one battle: wires the battle (rules), the scene (Three), the HUD (DOM) and the input. The player acts
+// through the HUD; the enemy's turns and an Auto hero's play on their own (game/turn-loop.ts).
 
-import { playAiTurn } from '../shared/battle/ai.ts';
 import type { Battle } from '../shared/battle/battle.ts';
 import { unitAt } from '../shared/battle/pathing.ts';
 import { controlOf } from '../shared/battle/scenarios.ts';
 import type { BattleEvent, Pos, UnitState } from '../shared/battle/types.ts';
 import { UNIT_DEFS } from '../shared/battle/units.ts';
+import { AutoTurns } from './auto-turn.ts';
 import { battleFace, expressionAt, faceCues, type Mood } from './battle-face.ts';
 import { battleInput } from './battle-input.ts';
 import { beforeEvent } from './before-event.ts';
 import { bodyOf } from './camera-aim.ts';
 import { type Screen, startScreen } from './command.ts';
 import { fpsCounter } from './fps.ts';
+import { loadGambits, saveGambits } from './gambit-store.ts';
+import { autoPanel } from './game/auto-panel.ts';
 import { type BattleSelection, newBattle } from './game/boot.ts';
 import { toggleDebug } from './game/debug-menu.ts';
 import { battleEndScreen, confetti } from './game/end-screens.ts';
 import { optionsMenu } from './game/options.ts';
 import { finishRoom } from './game/room-end.ts';
+import { runTurns } from './game/turn-loop.ts';
 import { HeroTurn, type TurnHost } from './hero-turn.ts';
-import { BattleHud, eventLog, type HudActions } from './hud.ts';
+import { BattleHud, eventLog, type HudActions, type HudView } from './hud.ts';
 import type { HudSkin } from './hud-skin.ts';
 import { confirm, freshUi, type Ui } from './interaction.ts';
 import type { KeyAction } from './keyboard.ts';
@@ -32,7 +35,7 @@ import { unitSheet } from './status-window.ts';
 import { store } from './store.ts';
 import { BEST_KEY, isSurvival, parseBest, SURVIVE_TURNS, survived, turnsLeft } from './survival.ts';
 import { addEvents, emptyTally, endHeroes, type Roster, teamsOf } from './tally.ts';
-import { pace, TIMING } from './timing.ts';
+import { pace } from './timing.ts';
 import { turnOrder } from './turn-list.ts';
 import { turnMarks } from './turn-marks.ts';
 
@@ -47,8 +50,11 @@ export class Game implements TurnHost {
   readonly turn: HeroTurn; // the hero's turn screens: screen, Ui and cursor (hero-turn.ts)
   busy = false;
   private behindTitle = false; // the title is open over this battle (pollPad)
-  private log = '';
-  private acting: string | null = null;
+  log = '';
+  handBack = '';
+  acting: HudView['acting'] = null;
+  readonly auto: AutoTurns;
+  held = Promise.resolve(); // the Auto window is open
   readonly hud: BattleHud;
   private readonly readPad: () => void;
   readonly toggleFps: () => boolean;
@@ -71,6 +77,7 @@ export class Game implements TurnHost {
       if (f) new Image().src = `/chars/${f.sheet}`;
     }
     this.turn = new HeroTurn(this, scene);
+    this.auto = new AutoTurns(sel.room?.heroes ?? null, { load: loadGambits, save: saveGambits }, battle);
     const act: HudActions = {
       command: (i) => this.turn.chooseCommand(i),
       pick: (i) => this.turn.pick(i),
@@ -79,6 +86,7 @@ export class Game implements TurnHost {
       rotate: (dir) => scene.rotate(dir),
       top: () => void scene.top.toggle(),
       menu: () => this.menu(),
+      auto: () => this.openAuto(),
       undo: () => this.runKey({ k: 'undo' }),
       cancel: () => this.runKey({ k: 'cancel' }),
       sheet: () => this.turn.menu({ k: 'open' }),
@@ -191,11 +199,12 @@ export class Game implements TurnHost {
   }
 
   // every turn's screen opens on its unit, the one place the turn's camera is set (CameraRig.turnFocus, Nov 25)
-  private frameTurn = () => this.scene.cam.turnFocus(bodyOf(this.battle.actor.pos, this.battle.actor.def));
+  frameTurn = () => this.scene.cam.turnFocus(bodyOf(this.battle.actor.pos, this.battle.actor.def));
 
   get heroTurn() {
     // the battle builder may give either side to the player or the AI (scenarios.ts controlOf)
-    return !AUTO && !this.battle.over && controlOf(this.sel.scenario, this.battle.actor.team) === 'player';
+    const mine = !AUTO && !this.battle.over && controlOf(this.sel.scenario, this.battle.actor.team) === 'player';
+    return mine && !this.auto.plays(this.battle);
   }
 
   update(ui: Ui) {
@@ -247,7 +256,7 @@ export class Game implements TurnHost {
     return expressionAt(this.moods.get(u.id) ?? [], this.scene.now, u.hp, UNIT_DEFS[u.def].hp);
   }
 
-  private async animate(events: BattleEvent[], enemy = false) {
+  async animate(events: BattleEvent[], enemy = false) {
     addEvents(this.tally, events, teamsOf(this.roster));
     this.busy = true;
     this.update(this.turn.ui);
@@ -295,33 +304,12 @@ export class Game implements TurnHost {
     await this.runEnemies();
   }
 
-  async runEnemies() {
-    while (!this.battle.over && !this.heroTurn) {
-      this.busy = true;
-      this.acting = this.battle.actor.def;
-      this.frameTurn();
-      this.scene.pop(this.battle.actor.id);
-      this.update(this.turn.ui);
-      await this.scene.wait(TIMING.enemyStart);
-      await this.animate(playAiTurn(this.battle), true);
-      // the state has already passed the turn (maybe to a hero): stays locked during the pause, otherwise the tap or key of this
-      // window counted and was erased right after by freshUi (found by the keyboard-only test, Oct 25)
-      this.busy = true;
-      this.update(this.turn.ui); // shows the summary still with the name of who acted
-      await this.scene.wait(TIMING.enemyAfter);
-      this.save();
-    }
-    this.acting = null;
-    this.busy = false;
-    // ended (maybe on the actor's death, with no actor left to read): straight to the end, before the turn menu
-    if (this.battle.over) return this.finish();
-    this.turn.screen = startScreen(this.battle);
-    if (this.heroTurn) {
-      this.turn.cursorToActor();
-      this.frameTurn();
-      this.scene.pop(this.battle.actor.id);
-    }
-    this.update(freshUi(this.battle));
+  runEnemies() {
+    return runTurns(this);
+  }
+
+  openAuto() {
+    this.held = autoPanel(this);
   }
 
   undo() {
@@ -344,6 +332,7 @@ export class Game implements TurnHost {
   private restart() {
     this.battle = newBattle(this.sel.scenario, this.sel.room);
     this.resetTally();
+    this.auto.reset(this.battle);
     this.moods.clear();
     this.log = '';
     this.turn.screen = startScreen(this.battle);
@@ -394,6 +383,7 @@ export class Game implements TurnHost {
           store.set(FAST_KEY, on ? '1' : '');
         },
         debug: () => toggleDebug(this),
+        auto: () => this.openAuto(),
       },
     });
   }

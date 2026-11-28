@@ -1163,6 +1163,10 @@ body:has(.talk-overlay) .fps {
   align-items: flex-end;
   white-space: nowrap;
 }
+/* the gambit editor, where only some rows have a second button: each row starts its own line of the grid */
+.save-list > .gambit-row {
+  grid-column-start: 1;
+}
 @media (max-width: 900px) {
   .dialog .save-list {
     grid-template-columns: minmax(0, 1fr) 8em;

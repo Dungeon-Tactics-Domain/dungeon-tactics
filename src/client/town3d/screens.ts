@@ -8,7 +8,10 @@ import type { Slot } from '../../shared/battle/equipment.ts';
 import { buy, CHEST_KEY, EQUIP_KEY, equip, sell } from '../chest.ts';
 import { Options3d } from '../flow3d/options3d.ts';
 import { Sheet3d } from '../flow3d/sheet3d.ts';
-import { changeClass, dismiss, type Job, recruit, toggleDeploy } from '../group.ts';
+import { loadGambits, saveGambits } from '../gambit-store.ts';
+import { forgetGambit } from '../gambits.ts';
+import { editGambit } from '../game/gambit-ui.ts';
+import { changeClass, dismiss, type Job, recruit, roster, toggleDeploy } from '../group.ts';
 import { Effects3d } from '../hints3d/effects3d.ts';
 import { t } from '../i18n.ts';
 import { fill } from '../looks3d.ts';
@@ -246,10 +249,17 @@ export function mountTown3d(root: HTMLElement) {
             saveGroup(r.group);
             save(EQUIP_KEY, r.eq);
             save(CHEST_KEY, r.chest);
+            saveGambits(forgetGambit(loadGambits(), id!)); // the next recruit may take the same id
             armed = inside = false; // the member is gone: back on the roster
             id = undefined;
           }
           return done(!!r, '');
+        }
+        if (kind === 'gambit') {
+          const m = roster(g).find((x) => x.id === id)!;
+          win.close(); // the editor's sheet would sit hidden under a town window
+          sfx('confirm');
+          return editGambit({ member: m.id, def: m.cls, name: m.name, job: m.cls }, () => party(back, { id: m.id }));
         }
         if (kind === 'job') {
           if (arg !== g.members.find((m) => m.id === id)?.cls) saveGroup(changeClass(g, id!, arg as Job));

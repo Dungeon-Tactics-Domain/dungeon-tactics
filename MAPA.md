@@ -32,6 +32,9 @@ reasons behind them in `docs/decisions.md`.
 - `src/shared/battle/rules.ts` — calculations a scenario may swap (survival, crawl rooms, the developer battle) and rulesOf.
 - `src/shared/battle/half.ts` — half tiles: halve splits a map into 2x2 cells (split) and units into 2x2 tokens (halfDef, SUB, the ?scenario=half test map).
 - `src/shared/battle/ai.ts` — greedy one-turn AI with fixed weights: walkMap, chooseTurn, chooseRetreat, playAiTurn; a swarm unit's bonus beside its kin (kinNear).
+- `src/shared/battle/gambit-conditions.ts` — which units a gambit line's condition picks and whom its action goes to; pure reading of the state.
+- `src/shared/battle/gambit-parse.ts` — what may go in each gambit list (fitsSlot) and parseGambit, the saved gambit's trust boundary.
+- `src/shared/battle/gambit-turn.ts` — a hero's turn played by its gambit: the two lists, the stance's tile, the walk toward a target and the hand-back.
 - `src/shared/battle/simulate.ts` — AI against AI until the end or a turn cap, for the simulator and tests.
 
 ## src/shared/crawl — dungeon crawl rules
@@ -93,6 +96,7 @@ parseGrid and withRamps (grid.ts).
 - `src/content/units.ts` — classes and enemies (UNIT_LIST); type and registry in src/shared/battle/units.ts.
 - `src/content/abilities.ts` — abilities (ABILITY_LIST) and the A() builder with the defaults; type and registry in src/shared/battle/abilities.ts.
 - `src/content/items.ts` — equipment (ITEM_LIST); type, registry and bonusOf in src/shared/battle/equipment.ts.
+- `src/content/gambits.ts` — gambit conditions, stances, list sizes and each class's preset; played by src/shared/battle/gambit-turn.ts.
 - `src/content/map-palette.ts` — the map builder's palette (PALETTE, PLAIN_GROUND): every tile kind the maps and crawl themes use, with its terrain.
 - `src/content/party.ts` — party classes (JOBS), the 4 story members and the recruit names in order; rules in src/client/group.ts.
 - `src/content/faces.json` — painted face sheets for the dialogue box and the battle HUD.
@@ -132,6 +136,10 @@ parseGrid and withRamps (grid.ts).
 - `src/client/menu-state.ts` — whether the command menu and "Execute?" show (menuUp) and what a tap on an empty tile, the hero, its sheet, another unit or a turn card does to it; pure.
 - `src/client/unit-peek.ts` — another unit's look-only mini menu (Status, Abilities, Show range) in the notice window.
 - `src/client/command.ts` — FFT command menu (Move, Abilities, Wait, Status) and the turn screens: which one shows, what each key leads to and where Cancel goes back to.
+- `src/client/gambits.ts` — each member's Auto switch and gambit lists (dt:gambit) and their parse; pure.
+- `src/client/gambit-store.ts` — reads and writes the saved gambits.
+- `src/client/auto-turn.ts` — the Auto heroes of one battle: who plays by gambit, which turn the player keeps and the line that says what a turn did; pure.
+- `src/client/gambit-edit.ts` — the gambit editor's line operations and the names of conditions, stances and actions; pure.
 - `src/client/act-flow.ts` — "Agir primeiro" flow, pure: the target list, the actions on a target (off ones with the reason, items included), the best tile to act from, and walking then acting (behind `dt:act-first`).
 - `src/client/act-marks.ts` — what the map marks on the Agir primeiro screens: the listed targets, the tiles an action works from, the picked tile's walk and forecast.
 - `src/client/act-turn.ts` — keys, taps and row clicks of the Agir primeiro screens, handed over by hero-turn.ts.
@@ -307,6 +315,9 @@ parseGrid and withRamps (grid.ts).
 ## src/client/game — what opens around the battle
 
 - `src/client/game/boot.ts` — reads the URL and picks the battle to open (expedition room, crawl room, developer, map, standalone).
+- `src/client/game/turn-loop.ts` — the turns nobody plays by hand (enemy and Auto heroes), one at a time, until the player's turn or the end.
+- `src/client/game/auto-panel.ts` — the battle's Auto window: the heroes with their switch; the battle waits for it.
+- `src/client/game/gambit-ui.ts` — the gambit windows: heroes with their switch, a member's two lists, line and stance editor.
 - `src/client/game/title.ts` — title screen (the name over the art, a small command window) and its windows (new game, continue, battle, how to play, credits, developer).
 - `src/client/game/town.ts` — the walkable town: drawn by the battle scene, walked by the first deployed hero, talking and doors on the action button.
 - `src/client/game/town-folk.ts` — the townsfolk: who strolls, who is being talked to, the rumour each tells next.

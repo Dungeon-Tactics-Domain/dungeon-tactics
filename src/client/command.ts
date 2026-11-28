@@ -26,7 +26,7 @@ export type Command = 'move' | 'undo' | 'act' | 'wait' | 'status';
 // "Undo move" both show, up to five rows)
 export const COMMANDS: Command[] = ['act', 'move', 'undo', 'wait', 'status'];
 
-// The reference's fifth row, Auto-battle, is left out: the game has no auto play for the player
+// The reference's fifth row, Auto-battle, is left out: auto play is the corner's Auto button (game/gambit-ui.ts)
 export const commandIndex = (c: Command) => COMMANDS.indexOf(c);
 
 // Hero turn screens: menu → Agir primeiro (targets → actions → spot, act-flow.ts) → menu; Move has its tile map; Wait leads to

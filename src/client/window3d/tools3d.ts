@@ -20,6 +20,7 @@ const SIZE = 28; // the text, px of the reference; never under 16 on the page
 // Undo carries its word beside the arrow (Fernando, Nov 18: ↶ and ↩ looked the same); the rest are a glyph alone
 const WORD: Record<Tool, () => string> = {
   back: () => '↩',
+  auto: () => 'Auto',
   edit: () => '✎',
   undo: () => t('↶ Desfazer', '↶ Undo'),
   left: () => '↺',
@@ -29,6 +30,7 @@ const WORD: Record<Tool, () => string> = {
 };
 const CLASS: [Tool, string][] = [
   ['back', '.back'],
+  ['auto', '.auto'],
   ['undo', '.undo'],
   ['left', '.turn-left'],
   ['right', '.turn-right'],

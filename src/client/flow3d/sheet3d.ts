@@ -266,7 +266,11 @@ export class Sheet3d implements Ui3dScreen {
     let at = 0;
     for (const [i, row] of (sheet.rows ?? []).entries()) {
       const p = piece(i * L.rowH, L.rowH);
-      drawRow(layer, this.faces, p, row, L, row.side ? buttons[at + 1] : undefined);
+      // armed (dialog.ts secondTap) a row with no second button says what the next tap does, in place of its name
+      const main = buttons[at],
+        armed = !row.side && main?.dataset.armed !== undefined;
+      const shows = armed ? { name: main.lastChild?.textContent ?? row.name } : row;
+      drawRow(layer, this.faces, p, shows, L, row.side ? buttons[at + 1] : undefined);
       at += row.side ? 2 : 1;
       lift(p.part, 40);
     }

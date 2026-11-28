@@ -26,6 +26,7 @@ export interface OptionsContext {
     restart: () => void;
     fast: () => boolean; // the 3x faster battle
     setFast: (on: boolean) => void;
+    auto: () => void; // the Auto window (game/auto-panel.ts)
     debug: () => void; // the debug panel (game/debug-menu.ts), a row only with ?debug=1, for a finger with no F2
   };
 }

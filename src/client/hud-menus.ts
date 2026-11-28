@@ -31,6 +31,8 @@ function tapState(v: HudView): 'marked' | 'invalid' | null {
   return v.hl?.invalid ? 'invalid' : null;
 }
 
+const enemyTurn = (name: string) => t(`Vez do inimigo: ${name}`, `Enemy turn: ${name}`);
+
 // top line: what to do now (like FFT's help), and the summary of the last action. `touch`: no keyboard or mouse, so the
 // map screens say what a tap does. Each instruction fits one line of the 3D banner (Fernando, Nov 16, as on FFT: 520 px
 // of the reference's 30 px serif, measured in Chrome); the log before it, an action's detail and the charge and counter
@@ -38,8 +40,7 @@ function tapState(v: HudView): 'marked' | 'invalid' | null {
 export function helpText(v: HudView, heroTurn: boolean, touch = !KEYS): string {
   const b = v.battle;
   if (b.over) return b.state.outcome === 'victory' ? t('Vitória!', 'Victory!') : t('Derrota', 'Defeat');
-  if (v.busy || !heroTurn)
-    return v.log || (v.acting ? t(`Vez do inimigo: ${unitName(v.acting)}`, `Enemy turn: ${unitName(v.acting)}`) : '');
+  if (v.busy || !heroTurn) return v.log || (v.acting ? enemyTurn(unitName(v.acting.def)) : '');
   const s = v.screen;
   const say = (pt: string, en: string) => (v.log ? `${v.log} — ` : '') + t(pt, en);
   // another unit's painted range (unit-peek.ts), then the menu shut by a tap on an empty tile (menu-state.ts)

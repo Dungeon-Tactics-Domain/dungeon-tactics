@@ -49,6 +49,7 @@ export interface HudActions {
   hover(list: 'menu' | 'abilities', index: number): void; // the mouse (or Tab) over a 3D menu row moves the focus there
   rotate(dir: 1 | -1): void; // the camera pair on the screen (R and Shift+R)
   top(): void; // the top view button beside the pair (T, R3)
+  auto(): void; // the Auto button: the window of the heroes that play on their own
   undo(): void; // undoes the last step (same as the Z key): whoever plays with a mouse only had no way to
   menu(): void; // the gear: Options
   cancel(): void; // the Back button, the same as Esc, B and the right button (a finger has none of them)
@@ -63,7 +64,8 @@ export interface HudView {
   hl: Highlights | null;
   busy: boolean; // animation or enemy turn: nothing responds
   log: string; // summary of the last action (eventLog)
-  acting: string | null; // def of the enemy playing now (the state has already passed the turn when the animation plays)
+  // the enemy or Auto hero playing now (the state has already passed the turn when the animation plays)
+  acting: Pick<UnitState, 'id' | 'def'> | null;
   cursor: Pos; // tile under the cursor (keyboard, mouse or gamepad)
   face: (u: UnitState) => Expression; // the painted face's expression now (battle-face.ts)
   closed?: boolean; // the menu hidden by a tap on an empty tile (menu-state.ts)
@@ -191,12 +193,8 @@ export class BattleHud {
     this.tools.setUndo(undoShown(b, open));
     renderCommands(this.commands, v, menu, this.act);
     this.menu3d?.update(v, menu);
-    // acting unit: the one the AI is playing (the state may have already passed the turn during the animation); the
-    // battle builder may give either side to the AI
-    const sc = SCENARIOS[b.state.scenario];
-    const actingUnit = v.acting
-      ? b.state.units.find((u) => u.def === v.acting && controlOf(sc, u.team) === 'ai')
-      : undefined;
+    // acting unit: the one playing on its own (the state may have already passed the turn during the animation)
+    const actingUnit = v.acting ? b.state.units.find((u) => u.id === v.acting?.id) : undefined;
     const me = b.over ? undefined : (actingUnit ?? b.actor);
     this.active.replaceChildren(...(me ? [unitPanel(b.state, me, this.face(me))] : []));
     const head = this.queued?.rows[0]; // the sheet shows the list's head (the 3D bar takes its card: queue-view.ts)

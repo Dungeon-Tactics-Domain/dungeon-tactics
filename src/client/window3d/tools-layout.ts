@@ -8,13 +8,13 @@ import { type Box, lu, place, REGIONS, type Stage } from '../ui3d/layout.ts';
 const TAP = 44; // a finger's target (design system, section 8): no button is ever smaller
 const GAP = 8; // between the buttons
 
-export type Tool = 'back' | 'edit' | 'undo' | 'left' | 'right' | 'top' | 'gear';
+export type Tool = 'back' | 'auto' | 'edit' | 'undo' | 'left' | 'right' | 'top' | 'gear';
 
-// Which buttons show: the gear always; Undo, the camera pair and the live map edit's (a battle the builder opened) while the screen buttons are on (screen-buttons.ts: a
+// Which buttons show: the gear and the battle's Auto always; Undo, the camera pair and the live map edit's (a battle the builder opened) while the screen buttons are on (screen-buttons.ts: a
 // finger's default, an Options switch on a PC); Back only for a finger while there is a screen to go back to (Esc and
 // the right button go back on a PC). style.css .kbd .tools .back hides the same one, so no unseen button takes a click
 export const toolShown = (tool: Tool, keys: boolean, hidden: boolean, buttons: boolean) =>
-  tool === 'gear' || (tool === 'back' ? !(keys || hidden) : buttons);
+  tool === 'gear' || tool === 'auto' || (tool === 'back' ? !(keys || hidden) : buttons);
 
 const buttonSize = (s: number) => Math.max(TAP, lu(56 * s));
 // a button's height, and where the row on the right ends at the bottom with its gap: what the Height corner keeps

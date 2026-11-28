@@ -1,7 +1,8 @@
 // Items in battle (Agir primeiro, step 2, Nov 19 grill): the heroes' shared bag lives in the state (since Nov 25 the
 // enemies' own too, for the battle builder), the Item command spends the turn's action like an ability, and every
 // item reaches the user or an ally up to ITEM_RANGE whole tiles away. No die:
-// an item always lands, so undoing it is free. The AI does not use items (decision of Nov 19)
+// an item always lands, so undoing it is free. The enemy AI does not use items (decision of Nov 19); an Auto hero spends one only by a
+// gambit line (gambit-turn.ts)
 import { CONSUMABLES, type Consumable, ITEM_RANGE } from '../../content/items.ts';
 import { freeSlot } from './action-slots.ts';
 import { poolOf } from './combat.ts';

@@ -121,9 +121,12 @@ describe('3D town windows: the Party', () => {
     it('Status inside: a button that is off is no place to go, and the one left stays at its four edges', () => {
       const p = at('status', true);
       expect(hit(p, 'deploy').off).toBe(true); // the battle party is full
-      expect(walks(p)).toEqual(['fire']);
-      for (const dir of ['up', 'down', 'left', 'right'] as const) expect(step(p, 0, 'fire', dir)).toBe('fire');
-      expect(walks(at('status', true, g.members[0].id))).toEqual(['deploy']); // a story member: no Dismiss
+      expect(walks(p)).toEqual(['fire', 'gambit']);
+      for (const dir of ['up', 'down', 'left'] as const) expect(step(p, 0, 'fire', dir)).toBe('fire');
+      expect(step(p, 0, 'fire', 'right')).toBe('gambit');
+      expect(step(p, 0, 'gambit', 'left')).toBe('fire');
+      for (const dir of ['up', 'down', 'right'] as const) expect(step(p, 0, 'gambit', dir)).toBe('gambit');
+      expect(walks(at('status', true, g.members[0].id))).toEqual(['deploy', 'gambit']); // a story member: no Dismiss
     });
 
     it('Class inside: the cards side by side, left and right card to card, the ends and up and down stay', () => {

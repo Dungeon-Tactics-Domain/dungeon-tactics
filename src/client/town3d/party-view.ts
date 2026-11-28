@@ -196,6 +196,8 @@ function status(m: Member, { g, eq, chest }: Ctx, at: PartyAt): Parts {
         noRoom,
       )
     : { items: [], hits: [] };
+  // the member's gambit lists (game/gambit-ui.ts)
+  const gambit = press('gambit', 'Gambit', { x: X + 840, y: TOP + 14, w: 200, h: tall(54, at.tap) });
   const why = [
     alone &&
       t(
@@ -209,7 +211,12 @@ function status(m: Member, { g, eq, chest }: Ctx, at: PartyAt): Parts {
       ),
     m.recruit && noRoom && t(`Dispensar: ${chestFull()}, venda peças antes.`, `Dismiss: ${chestFull()}, sell first.`),
   ].filter(Boolean);
-  const items: Item[] = [...deploy.items, ...fire.items, text(why.join('  '), X, TOP + 88, 20, 'down', { max: W })];
+  const items: Item[] = [
+    ...deploy.items,
+    ...fire.items,
+    ...gambit.items,
+    text(why.join('  '), X, TOP + 88, 20, 'down', { max: W }),
+  ];
   const rows = sheetRows(m.cls, mine),
     pitch = Math.min(P.statRow, (P.page.h - P.head - 124) / rows.length); // a sheet with more totals packs them closer
   rows.forEach(([k, v, from, share], i) => {
@@ -221,7 +228,7 @@ function status(m: Member, { g, eq, chest }: Ctx, at: PartyAt): Parts {
       text(from, X + 664, y, 18, 'soft', { max: W - 664 }),
     );
   });
-  return { items, hits: [...deploy.hits, ...fire.hits] };
+  return { items, hits: [...deploy.hits, ...fire.hits, ...gambit.hits] };
 }
 
 // Equipment: the 7 slots in a column with what each holds; the open one beside it: its piece with what it gives and

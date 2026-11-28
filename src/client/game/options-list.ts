@@ -148,6 +148,14 @@ export const settings = (o: OptionsContext): OptionsGroup[] => [
               o.battle.setFast,
               true,
             ),
+            {
+              link: t('Heróis no automático', 'Auto heroes'),
+              help: t(
+                'Quais heróis jogam sozinhos pela lista de gambits.',
+                'Which heroes play on their own by their gambit list.',
+              ),
+              run: o.battle.auto,
+            },
           ]
         : []),
       onOff(

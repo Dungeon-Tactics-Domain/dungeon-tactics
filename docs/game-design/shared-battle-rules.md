@@ -20,7 +20,7 @@ The rules of a battle in `src/shared/battle`, moved out of `src/shared/CLAUDE.md
 - **The heroes share a bag** (Nov 19, "Agir primeiro" grill, step 2): `BattleState.bag`, item id to count, absent = empty. A descent starts with 2 Life potions and 1 Ether (`START_BAG`), each chest adds 1 item rolled on its own stream from the node's seed (`chestItem`), and the bag goes into each room and comes back with what is left (`winRoom`).
 - **The Item command** (`Battle.useItem`, `bag.ts`) is a bonus action (it fills `turn.bonus`, or `turn.main` when the bonus is taken, so two items fit in one turn) and reaches the user or an ally up to `ITEM_RANGE` = 3 whole tiles, measured between the two squares. No die: undo is free and gives the item back. Life potion heals 100 and Ether gives 30 mana, both capped at the sheet's max. `itemOptions` lists every item in the bag with whom it can reach after walking, or why it is off (`used`, `water`, `no-target`).
 - **Timed effects** (`effects.ts`, `BattleState.effects`): Fire oil gives +10 physical power and makes martial hits fire; Stone potion gives +30% physical resistance and −1 whole tile of move. Each lasts 3 of the target's own turns, ticked at the end of its turn (on the user, 3 more after the turn it is used in); the same item again starts over. Combat (`withPower`, `defence`) and movement (`moveOf`: `Battle.reach`, `reachable`, `originsOf`) read them.
-- The AI does not use items.
+- The enemy AI does not use items; an Auto hero spends one only by a gambit line ([gambit.md](gambit.md)).
 
 ## Water
 
@@ -112,6 +112,8 @@ Redefined on Nov 15 after Fernando was struck by a unit he had not attacked that
 - **On half tiles** (Nov 15, Fernando: "the move and jump values double; 1 per half tile") the jump counts in cells like the move, so a token's gap is up to J cells for jump J (`squareMoves`), 1 movement point per cell. That it lands level, wholly past the gap, is our own reading (Nov 15, kept by Fernando the same day): a 1-cell hop landed half inside a 1-tile trench, so a jump-1 archer crossed the Flooded Crypt trench it cannot cross on whole tiles. Climbing and dropping stay in height levels: a level is a physical step and has no half. With the level landing the AI's walking map on half tiles is exactly twice the whole one for every unit on every map.
 
 ## AI
+
+- A hero on Auto follows its gambit, not this AI, and borrows its tile scoring ([gambit.md](gambit.md)).
 
 - **AI and charge** (Nov 12; Nov 15): the Aimed Shot (default lock on the tile) is worth 40% against whoever plays before it fires (`W.ESCAPE`); a charge locked on the unit gets no discount. The AI scores hits on its own side at half like the rule, and moves out of queued charges' line of fire (`inLine`, `W.LINE`: chance times average damage of every charge that would hit it there); after acting, a charging unit's retreat also scores its own charge from the new spot (`chooseRetreat`).
 - **The AI measures distance on foot** (`walkMap` in `ai.ts`, Nov 12): the unit's water cost and jump count; the straight line left units standing on neighboring rooftops. A half-tile token walks it as its square, with the same moves as `reachable` (`squareMoves`, Nov 14 review: a 1-cell walker took gaps the token cannot).

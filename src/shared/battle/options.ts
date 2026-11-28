@@ -1,6 +1,6 @@
 // What a unit can do this turn, worked out before it moves (Agir primeiro, Nov 19 grill): for each ability, the targets it can
 // reach by walking and then acting inside the turn's movement budget, and for each target the tiles it may act from. Pure
-// reading of the state: nothing here changes it, and the AI does not use it (it keeps chooseTurn).
+// reading of the state: nothing here changes it, and the enemy AI does not use it (it keeps chooseTurn).
 import { ABILITIES } from './abilities.ts';
 import { slotFor } from './action-slots.ts';
 import { canPay, inDeep, type Preview, type PreviewReason, poolOf, previewAbility } from './combat.ts';

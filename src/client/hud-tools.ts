@@ -28,6 +28,8 @@ export function gearButtons(menu: () => void, rotate: (dir: 1 | -1) => void) {
 }
 
 export class CornerButtons {
+  // Auto (Nov 28, gambits): which heroes play on their own; always shown, since a PC may have the screen buttons off
+  readonly auto: HTMLElement;
   // Undo on the screen, left of the gear: always there while the switch is on, faded with no step to take back
   // (Fernando, Nov 18; setUndo)
   readonly undo: HTMLElement;
@@ -59,7 +61,8 @@ export class CornerButtons {
       () => this.undo.getAttribute('aria-disabled') === 'true' || act.undo(),
       { class: 'icon undo', 'aria-disabled': 'true' },
     );
-    root.prepend(this.undo);
+    this.auto = iconButton('Auto', t('Heróis no automático', 'Auto heroes'), () => act.auto(), { class: 'icon auto' });
+    root.prepend(this.auto, this.undo);
     this.top = iconButton('⊞', t('Ver de cima', 'View from above'), () => act.top(), { class: 'icon top-view' });
     root.querySelector('.turn-right')?.after(this.top, this.edit);
     this.root = root;

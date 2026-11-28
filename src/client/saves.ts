@@ -4,6 +4,7 @@
 // camera) and the standalone battles' saves stay outside the slots. Pure and tested; the window is game/saves-ui.ts.
 import { expeditionMap, openNodes, parseExpedition } from '../shared/crawl/expedition.ts';
 import { CHEST_KEY, EQUIP_KEY, parseChest, startingEquip } from './chest.ts';
+import { GAMBIT_KEY } from './gambits.ts';
 import { GROUP_KEY, type Job, parseGroup } from './group.ts';
 
 export const SAVES_KEY = 'dt:saves';
@@ -11,8 +12,8 @@ export const BAD_KEY = 'dt:saves:bad'; // the last manifest the parse could not 
 export const CRAWL_KEY = 'dt:crawl';
 export const ROOM_KEY = 'dt:battle:expedition'; // the room in play, saved from its first frame (entry.ts boot)
 export const PLAYED_KEY = 'dt:played'; // when the game was last played: store.ts stamps it on every progress write
-// what a game is made of: the party, its chest and equipment, the expedition and the room in play
-export const PROGRESS_KEYS = [GROUP_KEY, CHEST_KEY, EQUIP_KEY, CRAWL_KEY, ROOM_KEY];
+// what a game is made of: the party, its chest and equipment, the gambits, the expedition and the room in play
+export const PROGRESS_KEYS = [GROUP_KEY, CHEST_KEY, EQUIP_KEY, GAMBIT_KEY, CRAWL_KEY, ROOM_KEY];
 // played goes last: restoring the progress keys through store.set stamps it, the slot's own time must win
 const SLOT_KEYS = [...PROGRESS_KEYS, PLAYED_KEY];
 

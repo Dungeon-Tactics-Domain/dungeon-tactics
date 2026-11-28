@@ -13,6 +13,7 @@ Index of the design documents and of what each lab touches. Decision of Nov 14 (
 | [client-town-expedition.md](client-town-expedition.md) | town, expedition, walkable town, party, standalone crawl rooms and save slots in the browser |
 | [client-scene.md](client-scene.md) | half tiles on screen, water, ambience, game feel, terrain, tile marks, dialogue box and music |
 | [shared-battle-rules.md](shared-battle-rules.md) | battle rules in `src/shared/battle`: FFT turns, water, spikes, charge, attributes, friendly fire, counters, jump, AI, with the request and date |
+| [gambit.md](gambit.md) | the heroes on Auto: lists, stances, hand-back, how a turn is played and where it is edited (Nov 28) |
 | [shared-maps-units.md](shared-maps-units.md) | tile looks, ramps, the old campaign's maps and units, the large unit, half tiles and the removed FFT study |
 | [shared-crawl.md](shared-crawl.md) | crawl rooms (generator and checks), `CRAWL_VERSION` history and the expedition rules in `src/shared/crawl` |
 | [towns-party-equipment.md](towns-party-equipment.md) | towns, party management, equipment, recruiting and new classes (Nov 13; historical: written for the Beacon Ashes campaign, removed from the code on Nov 15) |

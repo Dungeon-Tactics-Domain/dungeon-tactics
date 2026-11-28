@@ -38,6 +38,7 @@ const W = {
   // approach, and chooseTurn never lets it turn an attack into a wait
   KIN: 0.5 * LIFE,
 };
+export const AI_WEIGHTS: Readonly<typeof W> = W;
 // How far the AI hero leaves the target to protect to go meet the enemy. Measured on Nov 11 on the 20x20
 // (1,000 seeds): with 10 the heroes hold the middle hill and win 53.3%; with 7 they stay in the open (29%) and with no
 // limit they spread out (41%). The result is sensitive to this number: if the map changed, measure again.
@@ -110,12 +111,17 @@ function candidateTargets(grid: Grid, state: BattleState, actor: UnitState, abil
 // walks (units on the path do not count). It used to be the straight-line distance: on the FFT study map (removed Nov 16), two units on neighboring
 // rooftops thought they were "2 tiles away" and nobody went down to go around; with shallow water (Nov 12) there were 35 stuck battles
 // in 1,000 in the class study. The search starts from the enemies: the cost of each step is that of entering the tile it comes from.
-export function walkMap(grid: Grid, state: BattleState, actor: UnitState): Map<string, number> {
+// `seeds`: walk toward these tiles instead of the enemies (a gambit hero heading for one unit, gambit-turn.ts)
+export function walkMap(grid: Grid, state: BattleState, actor: UnitState, seeds?: Pos[]): Map<string, number> {
   const jump = jumpOf(state, actor.def);
   const size = UNIT_DEFS[actor.def].size ?? 1;
   const best = new Map<string, number>();
   const queue: { p: Pos; cost: number }[] = [];
-  for (const o of state.units) {
+  for (const p of seeds ?? []) {
+    best.set(posKey(p), 0);
+    queue.push({ p, cost: 0 });
+  }
+  for (const o of seeds ? [] : state.units) {
     if (o.team === actor.team) continue;
     const cost = isObjective(o.def) ? -W.OBJECTIVE_PULL * subOf(grid) : 0;
     if ((best.get(posKey(o.pos)) ?? Infinity) <= cost) continue;
@@ -155,13 +161,14 @@ export function walkMap(grid: Grid, state: BattleState, actor: UnitState): Map<s
   return best;
 }
 
-function positionScore(
+export function positionScore(
   grid: Grid,
   state: BattleState,
   actor: UnitState,
   at: Pos,
   attacking: boolean,
   walk: Map<string, number>,
+  w: Readonly<typeof W> = W, // a gambit stance's own weights; the enemies keep W
 ): number {
   // a token reads its whole square, like the rules (Nov 14 review: the top-left cell alone let a token stop half on spikes)
   const size = UNIT_DEFS[actor.def].size ?? 1;
@@ -173,15 +180,15 @@ function positionScore(
   const spike = !cells.some((t) => t.spikes) ? 0 : actor.hp <= COMBAT.SPIKE_DAMAGE ? 1000 : COMBAT.SPIKE_DAMAGE;
   // cover only when every cell has it: the hit chance reads the cell nearest the attacker, which may be any of them
   const cover = cells.every((t) => TERRAIN[t.terrain].cover);
-  let score = (cover ? W.COVER : 0) + W.HEIGHT * squareH(grid, at, size) - spike;
+  let score = (cover ? w.COVER : 0) + w.HEIGHT * squareH(grid, at, size) - spike;
   let nearest = Infinity;
   let threat = 0;
   for (const o of state.units) {
     if (o.team === actor.team) {
-      if (!attacking && isObjective(o.def)) score -= W.GUARD * Math.max(0, tiles(dist(at, o.pos)) - GUARD_RADIUS);
+      if (!attacking && isObjective(o.def)) score -= w.GUARD * Math.max(0, tiles(dist(at, o.pos)) - GUARD_RADIUS);
       continue;
     }
-    nearest = Math.min(nearest, tiles(dist(at, o.pos)) - (isObjective(o.def) ? W.OBJECTIVE_PULL : 0));
+    nearest = Math.min(nearest, tiles(dist(at, o.pos)) - (isObjective(o.def) ? w.OBJECTIVE_PULL : 0));
     const def = UNIT_DEFS[o.def];
     if (def.speed === 0 || !def.abilities.length) continue;
     const reach = tiles(def.move) + Math.max(...def.abilities.map((a) => ABILITIES[a].range[1]));
@@ -191,7 +198,7 @@ function positionScore(
     if (tiles(dist(at, o.pos)) <= reach)
       // what it would deal this unit, by the rule's own numbers (power, resistances: Nov 15)
       threat +=
-        W.THREAT *
+        w.THREAT *
         Math.max(
           0,
           ...def.abilities
@@ -204,12 +211,12 @@ function positionScore(
   if (walked !== undefined) nearest = tiles(walked);
   // with no hit, the threat stays under what one movement point closer is worth: it picks the safer of the stops about as
   // close and never keeps the unit away (counted in full, Nov 25 and Nov 11, units hid and 20x20 battles hung at 300 turns)
-  const closer = W.ADVANCE / subOf(grid);
+  const closer = w.ADVANCE / subOf(grid);
   return (
     score -
     (attacking || !threat ? threat : (closer * threat) / (threat + closer)) -
-    (attacking ? W.APPROACH : W.ADVANCE) * (Number.isFinite(nearest) ? nearest : 0) -
-    W.LINE * inLine(grid, state, actor)
+    (attacking ? w.APPROACH : w.ADVANCE) * (Number.isFinite(nearest) ? nearest : 0) -
+    w.LINE * inLine(grid, state, actor)
   );
 }
 
@@ -292,7 +299,14 @@ function counterCost(grid: Grid, state: BattleState, me: UnitState, to: Pos): nu
 
 // Retreat after acting: each still-reachable tile is worth its position (positionScore, as for an attacker) minus the expected damage
 // of the counter-attacks the step provokes (counterCost); it stays put if nothing is worth more than the current tile
-export function chooseRetreat(grid: Grid, state: BattleState, unitId: string, reach: Map<string, Step>): Pos | null {
+export function chooseRetreat(
+  grid: Grid,
+  state: BattleState,
+  unitId: string,
+  reach: Map<string, Step>,
+  w: Readonly<typeof W> = W,
+  extra: (at: Pos) => number = () => 0,
+): Pos | null {
   const me = state.units.find((u) => u.id === unitId)!;
   const walk = walkMap(grid, state, me);
   // its own charge goes off from where it ends up (Nov 15): a step that loses the shot (range, sight, an ally in the way) costs it
@@ -300,7 +314,7 @@ export function chooseRetreat(grid: Grid, state: BattleState, unitId: string, re
   const value = (spot: Pos) => {
     const moved = { ...state, units: state.units.map((u) => (u === me ? { ...u, pos: spot } : u)) };
     const at = moved.units.find((u) => u.id === unitId)!;
-    let s = positionScore(grid, moved, at, spot, true, walk);
+    let s = positionScore(grid, moved, at, spot, true, walk, w) + extra(spot);
     if (own) s += attackScore(grid, moved, at, own.ability, chargeAim(moved, own), true, own.follow === null);
     s += W.KIN * kinNear(moved, at);
     return spot === me.pos ? s : s - counterCost(grid, state, me, spot);
@@ -337,6 +351,21 @@ function extraAction(battle: Battle, kind: ActionKind): Plan['ability'] {
   return best;
 }
 
+// With direction: ends the turn facing the nearest enemy (our own choice; the FFT AI has no source). Whoever retreated
+// may have died to the counter-attack: without an actor, no turning
+export function faceFoe(battle: Battle): void {
+  if (
+    battle.over ||
+    !battle.state.units.some((u) => u.id === battle.state.turn.actor) ||
+    battle.actor.facing === undefined
+  )
+    return;
+  const me = battle.actor;
+  const foes = battle.state.units.filter((u) => u.team !== me.team);
+  if (foes.length)
+    battle.face(facingTo(me.pos, foes.reduce((a, b) => (dist(me.pos, b.pos) < dist(me.pos, a.pos) ? b : a)).pos));
+}
+
 // Plays the whole turn of the current unit (walk, act and pass the turn) and returns the events for the client to animate.
 export function playAiTurn(battle: Battle): BattleEvent[] {
   const plan = chooseTurn(battle.grid, battle.state, battle.actor.id);
@@ -354,18 +383,7 @@ export function playAiTurn(battle: Battle): BattleEvent[] {
     const to = chooseRetreat(battle.grid, battle.state, battle.actor.id, battle.reach());
     if (to) events.push(...battle.move(to));
   }
-  // with direction: ends the turn facing the nearest enemy (our own choice; the FFT AI has no source)
-  // whoever retreated may have died to the counter-attack: without an actor, no turning
-  if (
-    !battle.over &&
-    battle.state.units.some((u) => u.id === battle.state.turn.actor) &&
-    battle.actor.facing !== undefined
-  ) {
-    const me = battle.actor;
-    const foes = battle.state.units.filter((u) => u.team !== me.team);
-    if (foes.length)
-      battle.face(facingTo(me.pos, foes.reduce((a, b) => (dist(me.pos, b.pos) < dist(me.pos, a.pos) ? b : a)).pos));
-  }
+  faceFoe(battle);
   events.push(...battle.endTurn());
   return events;
 }

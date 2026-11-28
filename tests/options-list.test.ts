@@ -9,7 +9,7 @@ let touch = false; // (pointer: coarse): a finger points
 vi.stubGlobal('matchMedia', () => ({ matches: touch }));
 
 // Fernando, Nov 18 night: no ☰ menu, so its rows moved into Options; the battle's own rows only show in a battle
-const battle = { room: false, busy: false, restart() {}, fast: () => false, setFast() {}, debug() {} };
+const battle = { room: false, busy: false, restart() {}, fast: () => false, setFast() {}, debug() {}, auto() {} };
 const names = (g: OptionsGroup) => g.rows.map((r) => ('run' in r ? r.link : r.label));
 const group = (o: Parameters<typeof settings>[0], title: string) => settings(o).find((g) => g.title === title)!;
 
@@ -31,7 +31,7 @@ describe('Options rows', () => {
       ...names(group({ relayout() {}, battle }, 'Imagem')),
     ];
     const inTown = [...names(group({ relayout() {} }, 'Jogo')), ...names(group({ relayout() {} }, 'Imagem'))];
-    for (const row of ['Batalha rápida (3×)']) {
+    for (const row of ['Batalha rápida (3×)', 'Heróis no automático']) {
       expect(inBattle).toContain(row);
       expect(inTown).not.toContain(row);
     }
