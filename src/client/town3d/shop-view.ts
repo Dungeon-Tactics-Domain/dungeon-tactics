@@ -15,7 +15,7 @@ import { itemName, itemStats, KIND_NAME, RARITY } from '../sheet-lines.ts';
 import { fitLine, ownedOf, ownedText } from '../town-shop.ts';
 import { chestFull, shortBy, statsLine } from '../town-ui.ts';
 import { chrome, fill, type Hit, type Item, type Page, plaques, text } from './page.ts';
-import { C } from './town-layout.ts';
+import { C, tall } from './town-layout.ts';
 
 interface Row {
   key: string;
@@ -48,6 +48,7 @@ interface Counter {
   empty: string;
   sel: string;
   detail: (r: Row) => Detail;
+  tap?: boolean; // a touch tablet: the action grows (town-layout.ts)
 }
 
 export const HINTS = (): [Act, string][] => [
@@ -58,7 +59,8 @@ export const HINTS = (): [Act, string][] => [
 // Hit ids: `cmd:<command>`, `row:<key>` and `act`, the picked row's action. Picking a row is not buying: the row in
 // focus shows in the box, pressing it moves the cursor to `act` (town3d-screens.ts)
 function counter(o: Counter): Page {
-  const { list: L, box: B } = C;
+  const { list: L, box: B } = C,
+    act = { ...C.act, h: tall(C.act.h, o.tap) };
   const cmd = plaques(o.commands);
   const items: Item[] = [];
   const hits: Hit[] = [...cmd.hits];
@@ -138,12 +140,12 @@ function counter(o: Counter): Page {
   const note = d.said || picked.why;
   if (note) page.push(text(note, x, C.act.y - 62, 22, d.said ? 'up' : 'down', { wrap: w, maxH: 56 }));
   page.push(
-    text(d.action, C.act.x + C.act.w / 2, C.act.y + C.act.h / 2, 28, picked.why ? 'dim' : 'light', {
+    text(d.action, act.x + act.w / 2, act.y + act.h / 2, 28, picked.why ? 'dim' : 'light', {
       align: 'c',
       max: C.act.w - 100,
     }),
   );
-  hits.push({ id: 'act', box: C.act, name: d.action, on: 'dark', off: !!picked.why });
+  hits.push({ id: 'act', box: act, name: d.action, on: 'dark', off: !!picked.why });
   return {
     items: page,
     hits,
@@ -156,11 +158,12 @@ export interface ShopState {
   chest: Chest;
   eq: Equip;
   group: Group;
+  tap?: boolean;
 }
 
 // The Shop: Buy lists the common pieces and then the consumables (listed, off until a battle can use them); Sell one
 // row per kind of piece in the chest, for half the price
-export function shopPage({ chest, eq, group: g }: ShopState, tab: ShopTab, sel: string): Page {
+export function shopPage({ chest, eq, group: g, tap }: ShopState, tab: ShopTab, sel: string): Page {
   const full = chest.items.length >= CHEST_MAX;
   const later = t('usar em batalha vem depois', 'using it in battle comes later');
   // who goes to battle first, as the Party lists them
@@ -224,6 +227,7 @@ export function shopPage({ chest, eq, group: g }: ShopState, tab: ShopTab, sel: 
       'Nothing to sell. Spare gear in the chest shows up here.',
     ),
     sel,
+    tap,
     detail: (r) => {
       const c = CONSUMABLES.find((x) => x.id === r.key);
       if (c)
@@ -248,7 +252,7 @@ export function shopPage({ chest, eq, group: g }: ShopState, tab: ShopTab, sel: 
 
 // The Tavern: one recruit of any class for gold, up to the party cap. `said`: who just joined, on the box of the class
 // they came from
-export function barPage(gold: number, g: Group, sel: string, said = ''): Page {
+export function barPage(gold: number, g: Group, sel: string, said = '', tap = false): Page {
   const party = g.members.length,
     full = party >= GROUP_MAX;
   return counter({
@@ -279,6 +283,7 @@ export function barPage(gold: number, g: Group, sel: string, said = ''): Page {
     })),
     empty: '',
     sel,
+    tap,
     detail: (r) => ({
       head: t('Recruta', 'Recruit'),
       face: r.key,

@@ -8,6 +8,7 @@
 import { Group, Mesh, ShaderMaterial, type Texture, TextureLoader, Vector4 } from 'three';
 import { battleFace } from '../battle-face.ts';
 import { dialog } from '../dialog.ts';
+import { KEYS } from '../hud-pieces.ts';
 import { el } from '../icons.ts';
 import { modelOf } from '../markers.ts';
 import { alpha, clamp01, Icon, move } from '../menu3d/column.ts';
@@ -18,7 +19,7 @@ import { land, spring } from '../ui3d/spring.ts';
 import { dropText, textMesh, textWidth } from '../ui3d/text.ts';
 import { FACE_FRAG } from './map-draw.ts';
 import { type Box, type Dir, type Hit, type Ink, type Item, type Page, step, type Tone } from './page.ts';
-import { T, townFrame } from './town-layout.ts';
+import { T, tabletTouch, townFrame } from './town-layout.ts';
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
 
@@ -177,8 +178,13 @@ export class Town3d implements Ui3dScreen {
     this.sync();
   }
 
+  // a touch tablet: the pages are built with their buttons grown. By the device, not the last input: sizes that changed
+  // on a finger's first press after a key moved the button away from under it (Nov 28)
+  get tap() {
+    return tabletTouch(this.layer.w, this.layer.h, !KEYS);
+  }
   // the reference's px on the page: the whole window is one region, centred, stretched down a tall tablet (townFrame)
-  private at = () => townFrame(this.layer.w, this.layer.h);
+  private at = () => townFrame(this.layer.w, this.layer.h, undefined, this.tap);
   private box(b: Box): Box {
     const { x, y, s, sy } = this.at();
     return { x: x + b.x * s, y: y + b.y * sy, w: b.w * s, h: b.h * sy };

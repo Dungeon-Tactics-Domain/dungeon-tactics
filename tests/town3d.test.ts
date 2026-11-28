@@ -4,8 +4,8 @@ import { type Dir, type Hit, neighbour, type Page, seen, step } from '../src/cli
 import { PAGES, partyPage } from '../src/client/town3d/party-view.ts';
 import { barPage, shopPage } from '../src/client/town3d/shop-view.ts';
 import { gatePage, menuPage, soonPage } from '../src/client/town3d/street-view.ts';
-import { C, G, M, P, promptSays, T, townFrame, townHud } from '../src/client/town3d/town-layout.ts';
-import { place, REGIONS, stage } from '../src/client/ui3d/layout.ts';
+import { C, G, M, P, promptSays, T, tabletTouch, townFrame, townHud } from '../src/client/town3d/town-layout.ts';
+import { pageFloor, place, REGIONS, stage } from '../src/client/ui3d/layout.ts';
 
 // The town's windows in 3D (Nov 17): the pages the drawing is handed, built from the saved game.
 // The drawing itself is checked on the bench (docs/media/ui3d-cidade-grupo)
@@ -455,5 +455,50 @@ describe('3D town: the window on a tall tablet', () => {
       const { s, sy } = f(w, h);
       expect(sy).toBe(s);
     }
+  });
+});
+
+// Fernando, Nov 28: a tablet's town buttons measured 33 to 41 px; a finger's target is 44 (design system, section 8)
+describe('3D town: the windows on a touch tablet', () => {
+  let g = defaultGroup();
+  for (let i = 0; i < 4; i++) g = recruit(g, { gold: 9999, items: [] }, 'lancer')!.group; // the full party of 8
+  const chest = { gold: 9999, items: ['hood', 'iron_blade'] };
+  const eq = { [g.members.at(-1)!.id]: { head: 'hood' } };
+  const last = g.members.at(-1)!.id;
+  const pages = (tap: boolean) => [
+    partyPage({ group: g, eq, chest }, { id: last, page: 'status', slot: 'head', tap }).page,
+    partyPage({ group: g, eq, chest }, { id: last, page: 'gear', slot: 'head', tap }).page,
+    shopPage({ group: g, eq, chest, tap }, 'buy', 'hood'),
+    barPage(9999, defaultGroup(), 'lancer', '', tap),
+  ];
+  const apart = (a: Hit['box'], b: Hit['box']) =>
+    a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+
+  it('every button is 44 px tall or more, none over another, all above the help band', () => {
+    for (const [w, h] of [
+      [1024, 768],
+      [1180, 820],
+      [768, 1024],
+    ]) {
+      const { sy } = townFrame(w, h, pageFloor(w, h, true), true);
+      expect(sy * T.help.y).toBeLessThan(h);
+      for (const p of pages(true)) {
+        for (const hit of p.hits) expect(hit.box.h * sy, `${w}x${h} ${hit.id}`).toBeGreaterThanOrEqual(43.99);
+        const still = p.hits.filter((x) => x.row === undefined);
+        for (const a of still) {
+          expect(a.box.y + a.box.h, a.id).toBeLessThanOrEqual(T.help.y);
+          for (const b of still) if (a !== b) expect(apart(a.box, b.box), `${a.id} over ${b.id}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('a PC keeps the drawing as it was, and only a touch tablet counts', () => {
+    expect(hit(pages(false)[0], 'deploy').box.h).toBe(54);
+    expect(hit(pages(false)[2], 'act').box).toEqual(C.act);
+    expect(townFrame(1180, 820, 0).sy).toBe(townFrame(1180, 820, 0).s);
+    expect(tabletTouch(1180, 820, true)).toBe(true);
+    expect(tabletTouch(1180, 820, false)).toBe(false);
+    expect(tabletTouch(844, 390, true)).toBe(false);
   });
 });

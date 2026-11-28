@@ -72,7 +72,7 @@ export function mountTown3d(root: HTMLElement) {
   // the first press; after a purchase or a sale the cursor is back on the row
   const shop = (back?: () => void, tab: ShopTab = 'buy', sel = '') => {
     const draw = (focus?: string) => {
-      const state = { chest: loadChest(), eq: loadEquip(), group: loadGroup() };
+      const state = { chest: loadChest(), eq: loadEquip(), group: loadGroup(), tap: ui.tap };
       sel = rowOf(shopPage(state, tab, sel), sel);
       win.set(shopPage(state, tab, sel), focus);
     };
@@ -114,7 +114,7 @@ export function mountTown3d(root: HTMLElement) {
     const draw = (focus?: string) => {
       const g = loadGroup();
       sel = rowOf(barPage(0, g, sel), sel);
-      win.set(barPage(loadChest().gold, g, sel, said), focus);
+      win.set(barPage(loadChest().gold, g, sel, said, ui.tap), focus);
     };
     const win = ui.window({
       name: t('Taverna', 'Tavern'),
@@ -162,7 +162,7 @@ export function mountTown3d(root: HTMLElement) {
       hits: Hit[] = [];
     // `focus` '': where the arrows start, the picked member's row or, inside, the page's picked button or its first
     const draw = (focus?: string): void => {
-      const at = { id, page, slot, armed, inside };
+      const at = { id, page, slot, armed, inside, tap: ui.tap };
       const p = partyPage({ group: loadGroup(), eq: loadEquip(), chest: loadChest() }, at);
       id = p.id;
       hits = p.page.hits;

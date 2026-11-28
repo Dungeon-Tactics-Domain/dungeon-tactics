@@ -78,6 +78,10 @@ Nov 13, delivery 5 of [towns-party-equipment.md](towns-party-equipment.md).
   (`shop-view.ts`, `party-view.ts`). In the counter, focusing a row shows it in the box and pressing it moves the cursor
   to the box's action, so nothing is bought by the first press; in the Party, left and right turn the pages on the
   keyboard and Dismiss asks a second press.
+- **The 3D windows on a touch tablet** (Nov 28; `tabletTouch`, `TAP_REF` in `town3d/town-layout.ts`: a device without a
+  mouse and a shorter side of 600 px or more): the window stretches down until 62 px of the reference measure 44, the
+  Party's roster rows and gear slots and every action button grow to it (the roster's heads shrink so 8 members fit);
+  phones and a PC keep the drawing. The Party's head shows the pools two to a line, left of the totals, at every size.
 - **Expedition map in 3D** (`town3d/map3d.ts`, Nov 17; only 3D since Nov 18):
   the same window (`expeditionScreen`) stays under the drawing, unseen, with every button, so keys, mouse, touch,
   gamepad and the screen reader are the window's; `looks3d.ts` (`map`) hands the 3D screen the window's parts (`MapView`) and

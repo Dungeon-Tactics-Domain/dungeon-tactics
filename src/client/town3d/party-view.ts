@@ -12,7 +12,7 @@ import { abilityName, t, unitName } from '../i18n.ts';
 import { compareRows, itemName, itemStats, RARITY, sheetRows, slotName } from '../sheet-lines.ts';
 import { chestFull, statsLine } from '../town-ui.ts';
 import { type Box, bar, chrome, fill, type Hit, type Item, type Page, plaques, text } from './page.ts';
-import { P } from './town-layout.ts';
+import { P, TAP_REF, tall } from './town-layout.ts';
 
 export const PAGES = ['status', 'gear', 'skills', 'job'] as const;
 export type PartyPage = (typeof PAGES)[number];
@@ -54,6 +54,7 @@ export interface PartyAt {
   slot: Slot;
   armed?: boolean;
   inside?: boolean;
+  tap?: boolean; // a touch tablet: the buttons and rows grow (town-layout.ts)
 }
 type Parts = { items: Item[]; hits: Hit[]; list?: Page['list'] };
 
@@ -119,12 +120,15 @@ export function partyPage({ group: g, eq, chest }: PartyState, at: PartyAt): { i
   });
 
   // the roster: who goes to battle first, then who stays; a row picks whose pages show
+  // on a touch tablet the rows grow and their heads give up the room: the full party of 8 still ends above the help band
   const R = P.roster,
+    rowH = at.tap ? TAP_REF + 2 : R.rowH,
+    headH = at.tap ? 24 : R.headH,
     who: Hit[] = [];
   let y = R.y;
   const head = (str: string, ink: 'gold' | 'dim') => {
-    items.push(text(str, R.x + 8, y + R.headH / 2, 24, ink));
-    y += R.headH;
+    items.push(text(str, R.x + 8, y + headH / 2, 24, ink));
+    y += headH;
   };
   all.forEach((x, i) => {
     if (i === 0)
@@ -133,14 +137,14 @@ export function partyPage({ group: g, eq, chest }: PartyState, at: PartyAt): { i
         'gold',
       );
     if (i === g.deployed.length) head(t('Ficam na cidade', 'Staying in town'), 'dim');
-    const box: Box = { x: R.x, y, w: R.w, h: R.rowH - 4 };
+    const box: Box = { x: R.x, y, w: R.w, h: tall(R.rowH - 4, at.tap) };
     who.push({ id: `who:${x.id}`, box, name: `${x.name}, ${unitName(x.cls)}`, on: 'dark', picked: x.id === m.id });
     items.push(
-      { k: 'face', box: { x: R.x + 52, y: y + 3, w: 48, h: 48 }, def: x.cls },
+      { k: 'face', box: { x: R.x + 52, y: y + (box.h - 48) / 2, w: 48, h: 48 }, def: x.cls },
       text(x.name, R.x + 112, y + box.h / 2, 26, 'light', { max: 120 }),
-      text(unitName(x.cls), R.x + R.w - 12, y + box.h / 2, 20, 'dim', { align: 'r', max: 110, maxH: R.rowH - 8 }),
+      text(unitName(x.cls), R.x + R.w - 12, y + box.h / 2, 20, 'dim', { align: 'r', max: 110, maxH: rowH - 8 }),
     );
-    y += R.rowH;
+    y += rowH;
   });
 
   const tabs = plaques(PAGES.map((p) => ({ id: `tab:${p}`, label: NAME[p](), picked: p === at.page })));
@@ -181,14 +185,14 @@ function status(m: Member, { g, eq, chest }: Ctx, at: PartyAt): Parts {
   const deploy = press(
     'deploy',
     going ? t('Deixar na cidade', 'Leave in town') : t('Levar à batalha', 'Bring to battle'),
-    { x: X, y: TOP + 14, w: 400, h: 54 },
+    { x: X, y: TOP + 14, w: 400, h: tall(54, at.tap) },
     alone || fullField,
   );
   const fire = m.recruit
     ? press(
         'fire',
         at.armed ? t('Confirmar: dispensar', 'Confirm: dismiss') : t('Dispensar', 'Dismiss'),
-        { x: X + 420, y: TOP + 14, w: 400, h: 54 },
+        { x: X + 420, y: TOP + 14, w: 400, h: tall(54, at.tap) },
         noRoom,
       )
     : { items: [], hits: [] };
@@ -229,8 +233,9 @@ function gear(m: Member, { eq, chest }: Ctx, at: PartyAt): Parts {
     it = worn(mine, at.slot);
   const items: Item[] = [],
     hits: Hit[] = [];
+  const slotH = at.tap ? TAP_REF + 4 : P.slotH;
   SLOTS.forEach((s, i) => {
-    const box: Box = { x: X - 10, y: TOP + 10 + i * P.slotH, w: P.slotW, h: P.slotH - 4 },
+    const box: Box = { x: X - 10, y: TOP + 10 + i * slotH, w: P.slotW, h: slotH - 4 },
       w = worn(mine, s),
       mid = box.y + box.h / 2;
     hits.push({
@@ -249,7 +254,7 @@ function gear(m: Member, { eq, chest }: Ctx, at: PartyAt): Parts {
     w = W - P.slotW - 30;
   items.push(text(slotName(at.slot), x, TOP + 34, 28, 'ink'));
   if (it) {
-    const off = press('off', t('Tirar', 'Remove'), { x: x + w - 190, y: TOP + 62, w: 190, h: 50 }, full);
+    const off = press('off', t('Tirar', 'Remove'), { x: x + w - 190, y: TOP + 62, w: 190, h: tall(50, at.tap) }, full);
     hits.push({ ...off.hits[0], name: t(`Tirar ${itemName(it)}`, `Remove ${itemName(it)}`) });
     items.push(
       ...off.items,

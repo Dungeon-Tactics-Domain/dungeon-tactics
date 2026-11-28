@@ -3,7 +3,14 @@
 // +-6 px) and widened where our screens hold more text than theirs. The whole window is the `town` region of
 // ui3d/layout.ts, centred and scaled as one. Pure numbers: no DOM, no Three.
 
-import { lu, MIN_SCALE, pageText, SCREEN, textPx } from '../ui3d/layout.ts';
+import { lu, MIN_SCALE, pageText, SCREEN, TABLET_SIDE, textPx } from '../ui3d/layout.ts';
+
+// A touch tablet (Nov 28, Fernando): the window's buttons are TAP_REF px of the reference or more, which
+// townFrame stretches to a finger's 44 px of the page (design system, section 8) where the page is tall enough
+export const TAP_REF = 62;
+const TAP = 44;
+export const tabletTouch = (w: number, h: number, touch: boolean) => touch && Math.min(w, h) >= TABLET_SIDE;
+export const tall = (h: number, tap?: boolean) => (tap ? Math.max(h, TAP_REF) : h);
 
 // The walkable town's HUD (hud3d.ts) in px of the page, not of the reference: the town's name on the top left corner
 // and what Enter does in the middle of the top edge, taller while it shows its key (the gear and ↺ ↻ on the top right
@@ -36,9 +43,10 @@ export const promptSays = (
 // smallest scale stretches it into the page's spare height (`sy`) as far as its 14 px text grew past the drawing (a
 // window's common text, 20 px of the reference; ui3d/layout.ts pageFloor), so a row still holds its line (Fernando, Nov
 // 18). A phone on its side (no page floor) and a PC (at MIN_SCALE or over) keep one scale both ways
-export function townFrame(w: number, h: number, page = pageText()) {
+export function townFrame(w: number, h: number, page = pageText(), tap = false) {
   const s = Math.min(w / SCREEN.w, h / SCREEN.h),
-    sy = page && s < MIN_SCALE ? Math.min(h / SCREEN.h, textPx(20, s, 16, page) / 20) : s;
+    grown = page && s < MIN_SCALE ? Math.min(h / SCREEN.h, textPx(20, s, 16, page) / 20) : s,
+    sy = tap ? Math.max(grown, Math.min(h / SCREEN.h, TAP / TAP_REF)) : grown; // `tap`: tabletTouch
   return { x: (w - SCREEN.w * s) / 2, y: (h - SCREEN.h * sy) / 2, s, sy };
 }
 
