@@ -60,6 +60,9 @@ An expedition that plays itself, conditions bought in the shop, lines that only 
 
 ## Balance
 
-Nov 28 simulation, 40 expeditions per side, class presets against the AI playing the heroes: rooms won 172 (gambit,
-hand-backs played by the AI) against 179 (AI), heroes fallen 198 against 152. The presets play somewhat worse than the
-AI. Balance is decided by playing.
+Nov 28 simulations, the class presets (hand-backs played by the AI) against the AI playing the heroes. The warrior and
+the rogue went from Advance to With the party, the best of the changes tried on 80 expeditions. Over those and 160
+unseen ones (240 in all): expeditions completed 111 (before: 109; AI: 129), rooms won 1097 (before: 1112; AI: 1144),
+heroes fallen 1057 (before: 1229; AI: 1087). Fewer heroes fall, expeditions are completed about as often. On the unseen
+seeds alone the change completed fewer (68 against 78). The lancer's preset was not measured. Balance is decided by
+playing.

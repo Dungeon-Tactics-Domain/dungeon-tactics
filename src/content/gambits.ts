@@ -52,7 +52,7 @@ const PAUSE = line('ally_25', YIELD);
 // no preset spends an item: the bag is the player's until they say otherwise
 export const PRESETS: Record<Job, Gambit> = {
   warrior: {
-    stance: 'advance',
+    stance: 'group', // charging alone, the two melee presets lost more heroes than the AI (Nov 28 simulation)
     main: [
       PAUSE,
       line('foe_cluster', 'spin'),
@@ -73,7 +73,7 @@ export const PRESETS: Record<Job, Gambit> = {
     bonus: [line('ally_50', 'heal')],
   },
   rogue: {
-    stance: 'advance',
+    stance: 'group',
     main: [PAUSE, line('foe_weakest', 'deathblow'), line('foe_nearest', 'stab')],
     bonus: [line('foe_nearest', 'throwing_knife')],
   },
