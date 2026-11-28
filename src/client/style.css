@@ -1780,6 +1780,11 @@ body:has(.overlay.sheet3d) .hud > .ui3d-layer {
   padding: 0;
 }
 
+/* the box sits where its margins say: a block child follows the overlay's `place-items: center` too, which
+   moved the real buttons half a margin right of the drawn ones */
+.overlay.sheet3d {
+  place-items: normal;
+}
 /* sheets the title and Options open (sheet3d.ts): each window's own box moved onto the drawn sheet's scrolling window
    (its place and the --s3-* sizes), so the wheel, a finger and the focus scroll it and the drawing follows. Not
    positioned: its ✕ (the drawn Back) and its link (the plate beside it) are placed on the page, outside its scroll */
