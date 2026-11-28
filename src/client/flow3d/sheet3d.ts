@@ -18,11 +18,22 @@ import type { Ui3dLayer, Ui3dScreen } from '../ui3d/layer.ts';
 import { paintTexture, paperMaterial, quad } from '../ui3d/panel.ts';
 import { ease } from '../ui3d/spring.ts';
 import { wrapLines } from '../ui3d/text.ts';
-import { neighbour, type Way } from '../ui3d/walk.ts';
+import type { Way } from '../ui3d/walk.ts';
 import { type Colors, colors, Hand, lift, rgba, solid } from './draw.ts';
 import { REF as OPT } from './options-layout.ts';
 import { drawHead, drawLine, drawRow, type Piece } from './sheet-draw.ts';
-import { flow, rowBox, type SheetLayout, scrollOf, sheetLayout, shown, sideBox, stops, thumb } from './sheet-layout.ts';
+import {
+  flow,
+  rowBox,
+  type SheetLayout,
+  scrollOf,
+  sheetLayout,
+  shown,
+  sideBox,
+  stops,
+  thumb,
+  walkTo,
+} from './sheet-layout.ts';
 
 export class Sheet3d implements Ui3dScreen {
   readonly flat = new Group();
@@ -148,7 +159,7 @@ export class Sheet3d implements Ui3dScreen {
     // a text's own Back (at its end, for the screen reader) is the drawn Back
     const at = els.findIndex((el) => el === active || (el === this.close && sheet.blocks && d.contains(active)));
     // nothing in focus: the cursor comes in on Back
-    els[at < 0 ? els.length - 1 : neighbour(boxes, at, way)]?.focus();
+    els[at < 0 ? els.length - 1 : walkTo(boxes, at, way)]?.focus();
   }
 
   // the window left: nothing drawn, its places back

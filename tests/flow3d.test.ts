@@ -22,6 +22,7 @@ import {
   thumb as sheetThumb,
   sideBox,
   stops,
+  walkTo,
 } from '../src/client/flow3d/sheet-layout.ts';
 import { REF as TITLE, titleLayout, stops as titleStops } from '../src/client/flow3d/title-layout.ts';
 import { marksOption } from '../src/client/game/options-marks.ts';
@@ -601,5 +602,29 @@ describe('3D cursor: an arrow goes to the box seen that way', () => {
     expect(neighbour(foot, 1, 'left')).toBe(0);
     expect(neighbour(foot, 0, 'down')).toBe(0);
     expect(neighbour(foot, 1, 'up')).toBe(1);
+  });
+});
+
+// the gambit editor (Nov 28): two plain rows, two lines with their switch, two more plain rows
+describe('3D cursor: a list where only some rows have a second button', () => {
+  const L = sheetLayout(1920, 1080, { tall: true, side: true });
+  const boxes = stops(L, [false, false, true, true, false, false]);
+  const [list, stance, line1, on1, line2, on2, add, restore, back] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+  it('down and up never skip a row with no switch', () => {
+    expect(walkTo(boxes, on2, 'down')).toBe(add);
+    expect(walkTo(boxes, on1, 'up')).toBe(stance);
+    expect(walkTo(boxes, add, 'up')).toBe(line2);
+    expect(walkTo(boxes, add, 'down')).toBe(restore);
+    expect(walkTo(boxes, restore, 'down')).toBe(back);
+    expect(walkTo(boxes, on1, 'down')).toBe(on2);
+  });
+  it('left and right stay on the row: nothing beside means stay', () => {
+    expect(walkTo(boxes, add, 'right')).toBe(add);
+    expect(walkTo(boxes, stance, 'right')).toBe(stance);
+    expect(walkTo(boxes, restore, 'right')).toBe(restore);
+    expect(walkTo(boxes, list, 'left')).toBe(list);
+    expect(walkTo(boxes, line1, 'right')).toBe(on1);
+    expect(walkTo(boxes, on1, 'left')).toBe(line1);
   });
 });

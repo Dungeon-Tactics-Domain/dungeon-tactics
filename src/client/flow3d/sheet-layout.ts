@@ -6,6 +6,7 @@
 // for the window's real controls under it. Pure and tested (tests/flow3d.test.ts): no DOM, no Three.
 import type { Block } from '../game/sheets.ts';
 import { type Box, SCREEN, stage } from '../ui3d/layout.ts';
+import { neighbour, type Way } from '../ui3d/walk.ts';
 import { REF as OPT } from './options-layout.ts';
 
 export type { Box };
@@ -94,13 +95,22 @@ export function sideBox(L: SheetLayout, i: number, scroll: number): Box {
 }
 // Where the cursor can stop on a list, in the order of the window's own controls: each row, its second button when it
 // has one (`sides`), then the plates. The list as if unscrolled, the plates under its last row; under a list the plates
-// span the sheet, so down from any column of the last row reaches Back and up from Back returns to the row
+// span the sheet, so down from any column of the last row reaches Back and up from Back returns to the row. A row with
+// no second button, in a list that has them, is in line with both columns: down a column never skips it
 export function stops(L: SheetLayout, sides: readonly boolean[]): Box[] {
   const under = Math.max(0, sides.length * L.rowH - L.box.h);
   return [
-    ...sides.flatMap((side, i) => [rowBox(L, i, 0), ...(side ? [sideBox(L, i, 0)] : [])]),
+    ...sides.flatMap((side, i) => (side ? [rowBox(L, i, 0), sideBox(L, i, 0)] : [{ ...rowBox(L, i, 0), w: L.box.w }])),
     ...L.foot.map((f) => ({ ...f, y: f.y + under, ...(sides.length ? { x: L.box.x, w: L.box.w } : {}) })),
   ];
+}
+// the arrow among those boxes: left and right only see the row in focus (Nov 17: never on a slant). Rows touch, so
+// being level takes more than 1 px in common
+export function walkTo(boxes: readonly Box[], at: number, way: Way): number {
+  const a = boxes[at];
+  if (!a || way === 'up' || way === 'down') return neighbour(boxes, at, way);
+  const row = boxes.filter((b) => Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1);
+  return boxes.indexOf(row[neighbour(row, row.indexOf(a), way)]);
 }
 // how much a piece `h` tall at `top` (px under the window's top) shows, 0 to 1: it fades as it leaves the window, gone
 // by the time half of it is out (the Options' list does the same)
