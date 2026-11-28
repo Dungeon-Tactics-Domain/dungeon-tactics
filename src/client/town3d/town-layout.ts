@@ -73,8 +73,10 @@ export const C = {
 export const P = {
   face: { x: 50, y: 112, w: 216, h: 216 },
   name: { x: 290, y: 138 },
-  bars: { x: 290, y: 196, w: 250, gap: 32 }, // label and number over a 14 px bar; the pools go beside the life
-  tag: { x: 290, y: 302 },
+  // label and number over a 14 px bar, two pools to a line: three in a row ran under the totals (Nov 28)
+  bars: { x: 290, y: 196, w: 250, gap: 32, rowH: 56 },
+  tag: { x: 572, y: 288 }, // goes or stays, beside the third pool
+  regen: { x: 290, y: 332 },
   stats: { x: 900, y: 126, colW: 290, gap: 50, rowH: 46, cols: 3 }, // the sheet's totals: label left, number right
   page: { x: 400, y: 380, w: 1100, h: 540 },
   head: 56,

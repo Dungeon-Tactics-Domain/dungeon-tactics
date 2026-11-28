@@ -91,7 +91,7 @@ export function partyPage({ group: g, eq, chest }: PartyState, at: PartyAt): { i
     { k: 'face', box: P.face, def: m.cls },
     text(m.name, P.name.x, P.name.y, 40, 'light'),
     text(unitName(m.cls), P.name.x, P.name.y + 40, 24, 'dim'),
-    text(regenLine(sheet), P.bars.x, P.bars.y + 70, 20, 'dim', { max: 580 }),
+    text(regenLine(sheet), P.regen.x, P.regen.y, 20, 'dim', { max: 580 }),
     text(
       going ? t('Vai à batalha', 'Goes to battle') : t('Fica na cidade', 'Stays in town'),
       P.tag.x,
@@ -101,11 +101,12 @@ export function partyPage({ group: g, eq, chest }: PartyState, at: PartyAt): { i
     ),
   );
   pools.forEach(([label, v, tone], i) => {
-    const x = P.bars.x + i * (P.bars.w + P.bars.gap);
+    const x = P.bars.x + (i % 2) * (P.bars.w + P.bars.gap),
+      y = P.bars.y + Math.floor(i / 2) * P.bars.rowH;
     items.push(
-      text(label, x, P.bars.y + 18, 24, 'dim'),
-      text(`${v}/${v}`, x + P.bars.w, P.bars.y + 18, 26, 'light', { align: 'r' }),
-      ...bar({ x, y: P.bars.y + 38, w: P.bars.w, h: 14 }, 1, tone),
+      text(label, x, y + 18, 24, 'dim'),
+      text(`${v}/${v}`, x + P.bars.w, y + 18, 26, 'light', { align: 'r' }),
+      ...bar({ x, y: y + 38, w: P.bars.w, h: 14 }, 1, tone),
     );
   });
   // the sheet's totals beside it, as the reference's two blocks of numbers

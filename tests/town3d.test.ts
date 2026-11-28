@@ -69,6 +69,20 @@ describe('3D town windows: the Party', () => {
     expect(inPage(page)).toBe(true);
   });
 
+  // the three pools in one row ran under the sheet's totals (seen on Nov 28)
+  it('keeps the pools left of the totals and above the page', () => {
+    const { page } = partyPage(state, { page: 'status', slot: 'main' });
+    const tracks = page.items.flatMap((i) =>
+      i.k === 'fill' && i.tone === 'track' && i.box.y < P.page.y ? [i.box] : [],
+    );
+    expect(tracks).toHaveLength(3);
+    for (const b of tracks) {
+      expect(b.x + b.w).toBeLessThan(P.stats.x);
+      expect(b.y + b.h).toBeLessThan(P.regen.y);
+    }
+    expect(P.regen.y).toBeLessThan(P.page.y);
+  });
+
   it('a member that is gone falls back to the first one', () => {
     expect(partyPage(state, { id: 'nobody', page: 'status', slot: 'main' }).id).toBe(g.members[0].id);
   });
