@@ -222,7 +222,8 @@ export const UNIT_LIST: UnitDef[] = [
     regen: { stamina: 5, mana: 3 },
     dodge: 10,
   },
-  // the bat: the fastest of the three, and it flies over heights (jump 4), as frail as the rat
+  // the bat: the fastest of the three, and it flies over heights (jump 4), as frail as the rat. Speed 14 → 12 and dodge
+  // 25 → 15 on Nov 28 (Fernando): bat flock rooms lost by AI heroes went from 19% to 11% at full life, 62% to 46% at 68%
   {
     id: 'bat',
     tall: 0.97, // flying, its wings reach about this high
@@ -230,7 +231,7 @@ export const UNIT_LIST: UnitDef[] = [
     name: 'Morcego',
     en: 'Bat',
     hp: 50,
-    speed: 14,
+    speed: 12,
     move: 6,
     jump: 4,
     halfSize: 1,
@@ -238,7 +239,7 @@ export const UNIT_LIST: UnitDef[] = [
     abilities: ['stab', 'gust'],
     vars: { stamina: 30, mana: 30 },
     regen: { stamina: 5, mana: 3 },
-    dodge: 25,
+    dodge: 15,
   },
   // Veil Acolyte (night of Nov 12, Act II): heals allies, so taking it down first is the choice the stage asks for (the
   // target-priority "puzzle"). Little life and a mage's attack; initial numbers, measured in the Frost Pass stage
