@@ -89,6 +89,14 @@
   --ui3d-town-stat: #c79a2e;
   --ui3d-town-up: #2a6426;
   --ui3d-town-down: #962b20;
+  /* the 3D gambit screen: the side a condition looks at, as the stripe and picture and as its cell's pale ground (ink on
+     the pale grounds 7.3:1 or more) */
+  --ui3d-gambit-foe: #a8392c;
+  --ui3d-gambit-foe-tint: #ecd5ca;
+  --ui3d-gambit-ally: #3a6aa8;
+  --ui3d-gambit-ally-tint: #d6dfe3;
+  --ui3d-gambit-self: #a77a12;
+  --ui3d-gambit-self-tint: #efe0b4;
 }
 /* a tablet, either way up: the 3D text never under 14 px (ui3d/layout.ts pageFloor, Fernando, Nov 18) */
 @media (min-width: 600px) and (min-height: 600px) {

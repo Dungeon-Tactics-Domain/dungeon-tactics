@@ -68,7 +68,7 @@ export const UI_ICON = {
 };
 
 // Ability icons (Nov 15, Fernando approved the 32 px set): one 6x5 atlas of 32 px cells, in the order of its .json (abilities,
-// then the Move and Wait commands): /ui/fft/atlas-32.png, drawn by the 3D turn list (turn3d.ts).
+// then the Move and Wait commands): /ui/fft/atlas-32.png, drawn by the 3D turn list and town pages (ui3d/atlas.ts).
 const ATLAS = [
   'strike',
   'heavy_strike',

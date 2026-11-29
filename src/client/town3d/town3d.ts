@@ -5,23 +5,16 @@
 //   the reference) and it draws that; screens.ts builds the pages from the saved game and runs the actions.
 //   Input: the page's buttons as real ones, unseen, over the drawn ones, inside a window of dialog.ts, so keys, pad,
 //   mouse and finger work as in every window; the glove points at the one in focus. Its list scrolls in a real box
-import { Group, Mesh, ShaderMaterial, type Texture, TextureLoader, Vector4 } from 'three';
-import { battleFace } from '../battle-face.ts';
+import { Group, type Mesh, type ShaderMaterial } from 'three';
 import { dialog } from '../dialog.ts';
 import { KEYS } from '../hud-pieces.ts';
 import { el } from '../icons.ts';
-import { modelOf } from '../markers.ts';
 import { alpha, clamp01, Icon, move } from '../menu3d/column.ts';
 import type { Ui3dLayer, Ui3dScreen } from '../ui3d/layer.ts';
-import { pageText, textPx } from '../ui3d/layout.ts';
-import { bandMaterial, paintTexture, paperMaterial, QUAD, QUAD_VERT, quad, type Rgb } from '../ui3d/panel.ts';
 import { land, spring } from '../ui3d/spring.ts';
-import { dropText, textMesh, textWidth } from '../ui3d/text.ts';
-import { FACE_FRAG } from './map-draw.ts';
-import { type Box, type Dir, type Hit, type Ink, type Item, type Page, step, type Tone } from './page.ts';
+import { type Box, type Dir, type Hit, type Page, step } from './page.ts';
+import { PageDraw, type Part } from './page-draw.ts';
 import { T, tabletTouch, townFrame } from './town-layout.ts';
-
-const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
 
 export interface WindowOpts {
   name: string;
@@ -38,13 +31,6 @@ export interface Window3d {
   at(): string; // the button in focus
   close(): void;
 }
-// a drawn piece: its full opacity and, inside the list, its row
-interface Part {
-  mesh: Mesh;
-  a: number;
-  row?: number;
-}
-
 export class Town3d implements Ui3dScreen {
   readonly flat = new Group();
   readonly deep = new Group();
@@ -54,12 +40,8 @@ export class Town3d implements Ui3dScreen {
   private readonly rows = el('div', { class: 'town3d-rows' });
   private readonly scroller = el('div', { class: 'town3d-list' }, this.rows);
   private readonly list = new Group(); // what scrolls
-  private readonly paint = paintTexture();
   private readonly glove = new Icon(null, 'glove', undefined, 0.035);
-  private readonly inks: Record<Ink, string>;
-  private readonly tones: Record<Tone, Rgb>;
-  private readonly lit: Record<'gold' | 'picked' | 'plate' | 'paper' | 'band', Rgb>;
-  private readonly faces = new Map<string, Texture>();
+  private readonly draw: PageDraw;
   private readonly open = spring();
   private readonly gx = spring();
   private readonly gy = spring(Number.NaN); // not placed yet: it lands on the first button, no flight from the corner
@@ -74,38 +56,7 @@ export class Town3d implements Ui3dScreen {
   private focus = '';
 
   constructor(private readonly layer: Ui3dLayer) {
-    const css = getComputedStyle(layer.root);
-    const token = (name: string) => css.getPropertyValue(`--ui3d-${name}`).trim();
-    const { theme } = layer;
-    this.inks = {
-      ink: theme.ink,
-      soft: theme.inkSoft,
-      off: theme.inkOff,
-      light: token('result-text'),
-      dim: token('result-soft'),
-      gold: token('result-title'),
-      up: token('town-up'),
-      down: token('town-down'),
-    };
-    this.tones = {
-      veil: rgb(token('result-veil')),
-      bar: rgb(token('result-band')),
-      plate: rgb(token('result-plate')),
-      line: rgb(token('result-line')),
-      band: theme.band,
-      track: rgb(token('town-track')),
-      hp: rgb(token('town-hp')),
-      mp: rgb(token('town-mp')),
-      sp: rgb(token('town-sp')),
-      stat: rgb(token('town-stat')),
-    };
-    this.lit = {
-      gold: rgb(token('town-gold')),
-      picked: rgb(token('town-picked')),
-      plate: this.tones.plate,
-      paper: theme.lit,
-      band: theme.band,
-    };
+    this.draw = new PageDraw(layer, this.flat, this.list);
     this.flat.add(this.list);
     this.glove.model.rotation.set(0.2, -0.3, 0);
     this.glove.group.visible = false;
@@ -183,6 +134,10 @@ export class Town3d implements Ui3dScreen {
   get tap() {
     return tabletTouch(this.layer.w, this.layer.h, !KEYS);
   }
+  // page px per px of the reference
+  get scale() {
+    return this.at().s;
+  }
   // the reference's px on the page: the whole window is one region, centred, stretched down a tall tablet (townFrame)
   private at = () => townFrame(this.layer.w, this.layer.h, undefined, this.tap);
   private box(b: Box): Box {
@@ -191,107 +146,11 @@ export class Town3d implements Ui3dScreen {
   }
 
   private build() {
-    const old = this.parts; // dropped after the new ones are made, so a text both pages show keeps its texture
-    this.parts = [];
-    this.plates = [];
-    const { layer, page } = this,
-      { s, sy } = this.at();
-    const add = (mesh: Mesh, order: number, a = 1, row?: number) => {
-      mesh.renderOrder = order;
-      (row === undefined ? this.flat : this.list).add(mesh);
-      this.parts.push({ mesh, a, row });
-      return mesh;
-    };
-    const band = (b: Box, c: Rgb) => quad(bandMaterial(b.w, b.h, s, c), b.x, b.y, b.w, b.h, 0);
-    const draw = (it: Item) => {
-      if (it.k === 'paper') {
-        const b = this.box(it.box),
-          pad = 44 * s;
-        const mat = paperMaterial(this.paint, layer.theme, {
-          w: b.w,
-          h: b.h,
-          pad,
-          unit: s,
-          head: it.head && (it.head * sy) / s,
-          seed: it.box.x,
-        });
-        return add(quad(mat, b.x - pad, b.y - pad, b.w + 2 * pad, b.h + 2 * pad, 0), 61, 1, it.row);
-      }
-      if (it.k === 'fill')
-        return add(band(this.box(it.box), this.tones[it.tone]), it.tone === 'veil' ? 60 : 63, it.a, it.row);
-      if (it.k === 'face') return this.face(it.def, this.box(it.box), (m) => add(m, 64, 1, it.row));
-      if (!it.str && !it.keys) return;
-      const px = textPx(it.size, s),
-        font = layer.theme.font;
-      // a line past `max` breaks in two on a tablet where the item gives a height, rather than shrinking under 14 px
-      const fold = !!(pageText() && it.max && it.maxH && textWidth(it.str, px, font) > it.max * s),
-        wrap = it.wrap ?? (fold ? it.max : undefined);
-      const m = textMesh(
-        it.keys ? layer.keysLine(it.keys) : it.str,
-        { size: px, color: this.inks[it.ink], font, width: wrap && wrap * s, line: wrap && px * 1.3 },
-        layer.dpr,
-      );
-      m.scale.multiplyScalar(
-        Math.min(1, ((it.max ?? Infinity) * s) / m.scale.x, ((it.maxH ?? Infinity) * sy) / m.scale.y),
-      );
-      const at = this.box({ x: it.x, y: it.y, w: 0, h: 0 });
-      const left = it.align === 'r' ? at.x - m.scale.x : it.align === 'c' ? at.x - m.scale.x / 2 : at.x;
-      m.position.set(left + m.scale.x / 2, -(at.y + (it.wrap ? m.scale.y / 2 : 0)), 0);
-      add(m, 64, 1, it.row);
-    };
-    // each button's plate first: lit by the frame for the one in focus and the picked one
-    for (const hit of page?.hits ?? [])
-      this.plates.push({ hit, mesh: add(band(this.box(hit.box), this.lit.plate), 62, 1, hit.row) });
-    page?.items.forEach(draw);
-    this.more = [];
-    const L = page?.list;
-    if (L && L.rows * L.rowH > L.box.h + 1) {
-      const x = L.box.x + L.box.w - 26;
-      draw({ k: 'text', str: '▲', x, y: L.box.y + 16, size: 20, ink: 'soft', align: 'c' });
-      draw({ k: 'text', str: '▼', x, y: L.box.y + L.box.h - 16, size: 20, ink: 'soft', align: 'c' });
-      this.more = this.parts.slice(-2).map((p) => p.mesh);
-    }
-    for (const { mesh } of old) {
-      if (mesh.userData.label) dropText(mesh);
-      else {
-        mesh.removeFromParent();
-        (mesh.material as ShaderMaterial).dispose();
-      }
-    }
-    layer.wake();
-  }
-
-  // a unit's painted face on its neutral frame, else the top of its rendered portrait
-  private face(def: string, b: Box, add: (m: Mesh) => void) {
-    const f = battleFace(def),
-      url = f ? `/chars/${f.sheet}` : `/chars/${modelOf(def)}.webp`,
-      uv = new Vector4(0, 0, f ? 1 / f.frames : 1, 1);
-    const mat = new ShaderMaterial({
-      vertexShader: QUAD_VERT,
-      fragmentShader: FACE_FRAG,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      uniforms: { uMap: { value: null }, uUv: { value: uv }, uAlpha: { value: 1 } },
-    });
-    const crop = (tex: Texture) => {
-      const { width: w, height: h } = tex.image as HTMLImageElement;
-      if (!f && h > w) uv.set(0, 1 - w / h, 1, w / h);
-      this.layer.wake();
-    };
-    // one texture per picture; a face asked for while its picture still loads is fitted when it lands
-    let tex = this.faces.get(url);
-    if (!tex) {
-      const made = (tex = new TextureLoader().load(url, () => made.dispatchEvent({ type: 'ready' } as never)));
-      this.faces.set(url, tex);
-    }
-    if (tex.image) crop(tex);
-    else tex.addEventListener('ready' as never, () => crop(tex));
-    mat.uniforms.uMap.value = tex;
-    const m = new Mesh(QUAD, mat);
-    m.scale.set(b.w, (b.h * this.at().s) / this.at().sy, 1); // not stretched down with the window (townFrame)
-    m.position.set(b.x + b.w / 2, -(b.y + b.h / 2), 0);
-    add(m);
+    const old = this.parts;
+    const frame = { ...this.at(), box: (b: Box) => this.box(b) };
+    ({ parts: this.parts, plates: this.plates, more: this.more } = this.draw.build(this.page, frame));
+    this.draw.drop(old);
+    this.layer.wake();
   }
 
   // The page's buttons over what was drawn: kept while the page holds the same ones (a redraw must not move the
@@ -363,7 +222,7 @@ export class Town3d implements Ui3dScreen {
     for (const { mesh, hit } of this.plates) {
       const on = hit.id === this.focus,
         dark = hit.on === 'dark';
-      const c = this.lit[dark ? (on ? 'gold' : hit.picked ? 'picked' : 'plate') : on ? 'paper' : 'band'];
+      const c = this.draw.lit[dark ? (on ? 'gold' : hit.picked ? 'picked' : 'plate') : on ? 'paper' : 'band'];
       const u = (mesh.material as ShaderMaterial).uniforms;
       u.uColor.value.set(...c);
       u.uAlpha.value = o * shown(hit.row) * (dark ? (hit.off ? 0.55 : 0.94) : on ? 1 : hit.picked ? 0.55 : 0);
@@ -373,8 +232,9 @@ export class Town3d implements Ui3dScreen {
     const see = hit ? o * shown(hit.row) : 0;
     glove.group.visible = see > 0.004;
     if (hit) {
-      const b = this.box(hit.box);
-      this.gx.to = b.x + (hit.on === 'dark' && hit.box.x < T.hand ? 58 : -T.hand / 2 + 6) * s;
+      const b = this.box(hit.box),
+        hand = hit.glove ?? T.hand;
+      this.gx.to = b.x + (hit.on === 'dark' && hit.box.x < T.hand ? 58 : -hand / 2 + 6) * s;
       this.gy.to = b.y + (hit.hand === undefined ? b.h / 2 : hit.hand * sy) - (hit.row === undefined ? 0 : scroll);
       if (Number.isNaN(this.gy.x)) {
         land(this.gx);
@@ -384,7 +244,7 @@ export class Town3d implements Ui3dScreen {
       move(this.gy, dt, still, 330, 25);
       const nudge = still ? 0 : Math.sin(time * 5.2) * 3.2 * s;
       glove.group.position.set(layer.snap(this.gx.x + nudge), -layer.snap(this.gy.x), 300);
-      glove.group.scale.setScalar(T.hand * s * see);
+      glove.group.scale.setScalar(hand * s * see);
     }
     return !still; // the glove sways for as long as the window shows
   }
@@ -393,8 +253,7 @@ export class Town3d implements Ui3dScreen {
     this.hide();
     this.layer.remove(this);
     this.glove.dispose();
-    this.paint.dispose();
-    for (const tex of this.faces.values()) tex.dispose();
+    this.draw.dispose();
     this.host.remove();
   }
 }

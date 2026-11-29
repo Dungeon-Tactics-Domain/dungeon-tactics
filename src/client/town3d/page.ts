@@ -2,6 +2,7 @@
 // in px of the 1920x1080 reference (town-layout.ts), so the drawing is thin and the same list could feed another engine
 // (Fernando, Nov 16: positions as data, state apart from the drawing). The views (shop-view.ts, party-view.ts) build
 // pages from the saved game; nothing here touches the DOM or Three.js. Tested in tests/town3d.test.ts.
+import type { GlyphName } from '../gambit-glyphs.ts';
 import type { Act } from '../glyphs.ts';
 import type { Box } from '../ui3d/layout.ts';
 import { neighbour as seenThatWay } from '../ui3d/walk.ts';
@@ -11,8 +12,28 @@ export type { Box };
 // text colours: the paper's inks (ink, soft, off), the light ones over the darkened town (light, dim, gold) and the
 // direction of a change (up, down; the arrow beside it says the same)
 export type Ink = 'ink' | 'soft' | 'off' | 'light' | 'dim' | 'gold' | 'up' | 'down';
-// flat colours: the dark backdrop pieces, the paper's inset band, and the bars
-export type Tone = 'veil' | 'bar' | 'plate' | 'line' | 'band' | 'track' | 'hp' | 'mp' | 'sp' | 'stat';
+// flat colours: the dark backdrop pieces, the paper's inset band, and the bars; for the gambit screen's cells also the
+// paper's shade, lit and edge colours, the gold of a switch on and the three sides a condition looks at, strong and pale
+export type Tone =
+  | 'veil'
+  | 'bar'
+  | 'plate'
+  | 'line'
+  | 'band'
+  | 'track'
+  | 'hp'
+  | 'mp'
+  | 'sp'
+  | 'stat'
+  | 'shade'
+  | 'lit'
+  | 'edge'
+  | 'foe'
+  | 'ally'
+  | 'self'
+  | 'foeTint'
+  | 'allyTint'
+  | 'selfTint';
 
 interface InList {
   row?: number; // inside the page's scrolling list: the row it belongs to, hidden with it past the list's edge
@@ -46,7 +67,21 @@ export interface Face extends InList {
   box: Box; // square
   def: string; // the unit sheet whose painted face (or rendered portrait) shows
 }
-export type Item = Paper | Fill | Text | Face;
+export interface Picture extends InList {
+  k: 'icon';
+  box: Box; // square
+  ability: string; // whose cell of the atlas shows (icons.ts); one with none draws nothing
+  a?: number;
+}
+export interface Glyph extends InList {
+  k: 'glyph';
+  box: Box; // square
+  name: GlyphName; // one of our 12x12 pictures (gambit-glyphs.ts)
+  tint: Tone; // the colour of its `x` pixels
+  level?: number; // how full it is, 0 to 1
+  a?: number;
+}
+export type Item = Paper | Fill | Text | Face | Picture | Glyph;
 
 // A button: what the cursor (keys, pad, mouse, finger) lands on. `on` says what it lies over, so the drawing knows how
 // to light it: a row of a paper panel, or a dark plaque of its own
@@ -59,6 +94,7 @@ export interface Hit extends InList {
   out?: boolean; // not a place for the arrows now (the Party's roster and its page take them in turns); it still clicks
   picked?: boolean; // the open tab, the member whose pages show
   hand?: number; // where the glove points, in px under the box's top (its middle when not given)
+  glove?: number; // the glove's size where buttons stand close, so it hides no words (T.hand when not given)
 }
 export interface Page {
   items: Item[];

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+
 import { describe, expect, it } from 'vitest';
 import { actActions } from '../src/client/act-flow.ts';
 import { itemDetail } from '../src/client/battle-text.ts';
@@ -26,6 +27,7 @@ import {
   statsLayout,
   statWidth,
 } from '../src/client/turn3d/queue-view.ts';
+import { cellUv } from '../src/client/ui3d/atlas.ts';
 import { type Box, PHONE_SHRINK, place, REGIONS, setPageFloor, sheetBox, stage } from '../src/client/ui3d/layout.ts';
 import { ease, land, pageStep, settled, spring, stepSpring } from '../src/client/ui3d/spring.ts';
 import { wrapLines } from '../src/client/ui3d/text.ts';
@@ -651,6 +653,7 @@ describe('3D interface: bench scenes and boundaries', () => {
       'flow3d/title-layout',
       'flow3d/sheet-layout',
       'ui3d/walk',
+      'ui3d/atlas',
       'window3d/status-view',
     ];
     // and the two the main chunk takes by value bring no other file along
@@ -680,7 +683,8 @@ describe('3D interface: bench scenes and boundaries', () => {
       'flow3d/sheet3d': [7, 'scroll: the sheet scroller range and its page step for PageUp, PageDown, Home, End'],
       'hints3d/effects3d': [1, 'colour: the floating numbers and the counter'],
       'result3d/result3d': [1, 'colour'],
-      'town3d/town3d': [3, 'colour; scroll: whether the open list has more under its foot'],
+      'town3d/page-draw': [1, 'colour'],
+      'town3d/town3d': [2, 'scroll: whether the open list has more under its foot'],
       'town3d/map3d': [1, 'colour'],
       'window3d/note3d': [1, 'colour'],
     };
@@ -709,5 +713,12 @@ describe('the 3D menu scroll window', () => {
   it('a shorter list or no focus clamps the window inside the list', () => {
     expect(windowTop(6, 5, 4)).toBe(1);
     expect(windowTop(9, -1, 7)).toBe(4);
+  });
+});
+
+describe('3D interface: the icon atlas', () => {
+  it('places a cell counting rows from the top of the picture', () => {
+    expect(cellUv([0, 0], 192, 160)).toEqual([0, 0.8, 1 / 6, 0.2]);
+    expect(cellUv([5, 4], 192, 160)).toEqual([5 / 6, 0, 1 / 6, 0.2]);
   });
 });

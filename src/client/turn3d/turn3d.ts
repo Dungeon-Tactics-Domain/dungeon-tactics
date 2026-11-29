@@ -15,6 +15,7 @@ import type { Forecast } from '../forecast.ts';
 import { turnsFolded } from '../hud-queue.ts';
 import { ATLAS_COLUMNS, atlasCell } from '../icons.ts';
 import { modelOf } from '../markers.ts';
+import { ATLAS_CELL, ATLAS_URL } from '../ui3d/atlas.ts';
 import type { Faces } from '../ui3d/face.ts';
 import type { Ui3dLayer, Ui3dScreen } from '../ui3d/layer.ts';
 import { place, REGIONS, sheetBox } from '../ui3d/layout.ts';
@@ -38,7 +39,6 @@ import {
 import { TextureCache } from './texture-cache.ts';
 
 const INNER = 40.2 / 43; // the picture's width over its height inside the frame: how a face is cropped
-const ATLAS_CELL = 32; // px of an ability icon in /ui/fft/atlas-32.png
 // stiffness and damping of the cards: a ratio of 0.69, so a card overshoots its slot a little and settles in about a
 // third of a second
 const K = 170,
@@ -95,7 +95,7 @@ export class Turn3d implements Ui3dScreen {
     this.tip = new CardTip(layer);
     this.flat.add(this.tip.group);
     this.shared.uIconGrid.value.set(ATLAS_COLUMNS, 1);
-    this.shared.uIcons.value = this.textures.get('/ui/fft/atlas-32.png', (img) =>
+    this.shared.uIcons.value = this.textures.get(ATLAS_URL, (img) =>
       this.shared.uIconGrid.value.set(img.width / ATLAS_CELL, img.height / ATLAS_CELL),
     );
     layer.add(this, 'turn');

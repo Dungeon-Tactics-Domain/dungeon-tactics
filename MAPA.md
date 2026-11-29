@@ -142,6 +142,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/gambit-edit.ts` — the gambit editor's line operations and the names of conditions, stances and actions; pure.
 - `src/client/gambit-state.ts` — the 3D gambit screen's state: cursor, lists, a line in hand and the questions, and what each input changes; pure.
 - `src/client/gambit-help.ts` — the 3D gambit screen's words: conditions, actions, costs, why a line cannot be paid and the help line; pure.
+- `src/client/gambit-glyphs.ts` — the 3D gambit screen's 12x12 pictures and which one stands for each condition, stance and action; pure.
 - `src/client/act-flow.ts` — "Agir primeiro" flow, pure: the target list, the actions on a target (off ones with the reason, items included), the best tile to act from, and walking then acting (behind `dt:act-first`).
 - `src/client/act-marks.ts` — what the map marks on the Agir primeiro screens: the listed targets, the tiles an action works from, the picked tile's walk and forecast.
 - `src/client/act-turn.ts` — keys, taps and row clicks of the Agir primeiro screens, handed over by hero-turn.ts.
@@ -189,6 +190,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/looks3d.ts` — the one place the client hands its windows to the 3D screens (`looks3d`): each screen fills its slot when built and empties it on dispose (`fill`); also the effects' types (`Effects`, `NumberMark`).
 - `src/client/layout-mode.ts` — interface layout choice, edges or frame (dt:layout, ?layout=), set as data-layout on the page and told to who listens (onLayout: the 3D layer).
 - `src/client/ui-pieces.ts` — the interface's pieces by name (PIECE_NAMES): what each screen registers on the 3D layer as, and which are hidden now (hidePieces, the sandbox's `hide`); pure.
+- `src/client/ui3d/atlas.ts` — the ability icons' atlas for the 3D screens: its picture and a cell's place in it; pure.
 - `src/client/ui3d/guides.ts` — drawing guides for the labs (?guides=1, localhost only), a screen of the 3D layer: lines for the 16:9 area, thirds and centre, and a named box for every region of layout.ts as placed.
 - `src/client/ui3d/layout.ts` — the battle interface's regions measured on FFT The Ivalice Chronicles (REGIONS) and where each sits on a page in the two layouts (stage, place); pure.
 - `src/client/ui3d/walk.ts` — where the cursor goes on a 3D screen: from the box in focus, an arrow or the d-pad takes the nearest box seen that way, and stays with none there (neighbour); pure.
@@ -227,6 +229,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/result3d/result-view.ts` — what the 3D result shows from the result board (title, heroes' rows, spoils, highlight, buttons); pure.
 - `src/client/result3d/result-layout.ts` — where the 3D result sits (band, plates, rows, buttons) in either layout; pure.
 - `src/client/town3d/town3d.ts` — Town3d: the town's windows in 3D, one screen that draws the page it is handed over its own unseen buttons.
+- `src/client/town3d/page-draw.ts` — PageDraw: a town page's items and button plates as meshes of the 3D layer, and their colours.
 - `src/client/town3d/screens.ts` — mountTown3d(): the 3D Shop, Tavern and Party at work (read the saved game, show the page, run the pressed button through the same rules, save).
 - `src/client/town3d/page.ts` — what a 3D town window shows: a flat list of things to draw and of buttons, in reference px, and the buttons the cursor can go to where they are seen (`seen`: the list scrolled) and where an arrow takes it (`step`); pure.
 - `src/client/town3d/shop-view.ts` — the pages of the 3D Shop and Tavern (commands, scrolling list, the picked row's box and action); pure.
