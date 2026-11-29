@@ -38,10 +38,10 @@ function hero(d: GambitView): Item[] {
     fill({ x: GB.face.x - 4, y: GB.face.y - 4, w: GB.face.w + 8, h: GB.face.h + 8 }, 'stat'),
     fill(GB.face, 'edge'),
     { k: 'face', box: GB.face, def: d.def },
-    text(d.name, GB.name.x, GB.name.y, 36, 'ink', { align: 'c', max: 380 }),
+    text(d.name, GB.name.x, GB.name.y, 36, 'ink', { align: 'c', max: GB.face.w }),
     text(`${d.className} · ${stanceName(d.gambit.stance)}`, GB.name.x, GB.name.y + 38, 20, 'soft', {
       align: 'c',
-      max: 380,
+      max: GB.face.w,
     }),
     ...pools
       .filter(([, v]) => v)
@@ -65,26 +65,29 @@ function summary(d: GambitView, s: GambitScreen): Parts {
     bag = Object.entries(d.bag).filter(([, n]) => n > 0);
   items.push(
     text(t(`${onLines(g)} de ${all} linhas ligadas`, `${onLines(g)} of ${all} lines on`), x + 20, y + 30, 24, 'ink'),
-    text(d.bagName, x + 20, y + 72, 20, 'soft'),
+    text(d.bagName, x + 20, y + 62, 20, 'soft'),
     ...(bag.length
       ? bag.slice(0, 4).flatMap(([id, n], i) => {
-          const at = { x: x + 20, y: y + 106 + i * 30 };
+          const at = { x: x + 20, y: y + 94 + i * 28 };
           return [
             actPicture(id, at.x, at.y, 28),
-            text(`${actName(id)} ×${n}`, at.x + 36, at.y, 18, 'ink', { max: 340 }),
+            text(`${actName(id)} ×${n}`, at.x + 36, at.y, 18, 'ink', { max: GB.summary.w - 76 }),
           ];
         })
-      : [text(t('vazia', 'empty'), x + 20, y + 106, 18, 'soft')]),
+      : [text(t('vazia', 'empty'), x + 20, y + 94, 18, 'soft')]),
     text(
       t('Itens só entram nas linhas Secundárias.', 'Items go only in the Secondary lines.'),
       x + 20,
-      y + 224,
+      y + 196,
       18,
       'soft',
-      { max: 384 },
+      {
+        wrap: GB.summary.w - 40,
+        maxH: 82,
+      },
     ),
   );
-  const restore = button('restore', GB.restore, t('Restaurar o padrão da classe', 'Restore the class preset'), {
+  const restore = button('restore', GB.restore, t('Restaurar o padrão', 'Restore the class preset'), {
     focus: s.at === 'restore',
     out: s.mode !== 'grid',
   });
@@ -111,12 +114,8 @@ function line(d: GambitView, s: GambitScreen, row: number): Parts {
     here = t(`Linha ${row + 1}`, `Line ${row + 1}`),
     ink = off || !l ? 'soft' : 'ink',
     a = off ? 0.45 : 1;
-  const moved = lifted && s.lift!.from !== row;
   put('num', here, lifted ? 'selfTint' : 'shade', [
-    text(moved ? `${s.lift!.from + 1}→${row + 1}` : String(row + 1), C.num[0] + C.num[1] / 2, y, 24, ink, {
-      align: 'c',
-      max: C.num[1] - 8,
-    }),
+    text(String(row + 1), C.num[0] + C.num[1] / 2, y, 24, ink, { align: 'c', max: C.num[1] - 8 }),
   ]);
   if (!l) {
     put('on', `${here}: ${t('vazia', 'empty')}`, 'shade', [text('—', C.on[0] + 16, y, 20, 'soft')]);
@@ -129,10 +128,7 @@ function line(d: GambitView, s: GambitScreen, row: number): Parts {
     return out;
   }
   const state = l.on ? t('ligada', 'on') : t('desligada', 'off');
-  put('on', `${here}: ${state}`, 'shade', [
-    ...switchArt(C.on[0] + 6, y, l.on),
-    text(l.on ? t('lig.', 'on') : t('desl.', 'off'), C.on[0] + 62, y, 20, ink, { max: C.on[1] + 4 - GB.reach - 62 }),
-  ]);
+  put('on', `${here}: ${state}`, 'shade', [...switchArt(C.on[0] + 6, y, l.on)]);
   const side = sideOf(l.when);
   put('cond', `${here}: ${conditionName(l.when)}`, off ? 'shade' : `${side}Tint`, [
     fill({ x: C.cond[0] + 3, y: rowTop(row) + 3, w: 8, h: GB.row.h - 6 }, side, { a }),
@@ -141,7 +137,7 @@ function line(d: GambitView, s: GambitScreen, row: number): Parts {
   ]);
   put('act', `${here}: ${actName(l.act)}`, 'shade', [
     actPicture(l.act, C.act[0] + 10, y, 32, a),
-    text(actName(l.act), C.act[0] + 50, y, 20, ink, { max: C.act[1] - (l.act === YIELD ? 60 : 134) }),
+    text(actName(l.act), C.act[0] + 50, y, 20, ink, { max: C.act[1] - (l.act === YIELD ? 60 : 162) }),
     ...chip(l.act, d.bag, C.act[0] + C.act[1] - 8, y, ink),
   ]);
   return out;
@@ -253,7 +249,7 @@ export function gambitPage(d: GambitView, s: GambitScreen): Page {
     fill(H, 'bar'),
     fill({ ...H, h: 2 }, 'stat'),
     fill({ ...H, y: H.y + H.h - 2, h: 2 }, 'stat'),
-    text(helpLine(s, d), H.x + 24, H.y + H.h / 2, 24, 'light', { max: 1560 }),
+    text(helpLine(s, d), H.x + 24, H.y + H.h / 2, 24, 'light', { wrap: 1560, maxH: H.h, mid: true }),
     text(`${t('Grupo', 'Party')}  ›  Gambit`, H.x + H.w - 20, H.y + H.h / 2, 18, 'dim', { align: 'r' }),
     text('', GB.hints.x, GB.hints.y, 22, 'dim', { align: 'r', keys: hints(s) }),
   ];

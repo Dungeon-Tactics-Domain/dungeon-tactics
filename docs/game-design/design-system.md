@@ -310,11 +310,13 @@ flag the game is the one of always, checked by the hash of the bench shots. Fern
 - **Gambit screen** (`town3d/gambit-view.ts`, Nov 28, the member's editor in town on a PC): the help line on a band
   along the top, the hero's paper on the left, the sheet of twelve lines in the middle, the side panel on the right.
   Pieces: a **framed cell** (flat ground in a 2 px band edge; in focus lit with a gold frame), a **switch** (gold track
-  and knob to the right when on, with the word beside it), a **cost chip** (the amount in a box edged in the pool's
-  colour), a **condition cell** on the pale ground and with the stripe of the side it looks at (foe, ally, the hero),
+  and knob to the right when on, the place of the knob saying it without colour; the button's name says on or off), a
+  **cost chip** (the amount in a box edged in the pool's colour), a **condition cell** on the pale ground and with the stripe of the side it looks at (foe, ally, the hero),
   its 12x12 **picture** (`gambit-glyphs.ts`, a `glyph` item of the page) and the ability's cell of the icon atlas (an
   `icon` item). A line switched off loses its ground and fades its pictures. The chosen stance and tab are dark with
-  gold text. The glove is half size (`Hit.glove`): the cells touch. An arrow goes straight that way or stays.
+  gold text. A list marks the line's current choice with a star. The glove is half size (`Hit.glove`): the cells touch.
+  An arrow goes straight that way or stays. No label is drawn under 16 px at 1152x648, the smallest PC page that shows
+  the screen: the boxes in `gambit-layout.ts` are sized for the longest words of both languages.
 - **Gambit tokens:** `--ui3d-gambit-foe`, `-ally`, `-self` (stripe and picture) and their `-tint` (the cell's ground):
   ink on the tints 7.3:1 or more, soft ink 5.4:1 or more. The words of the condition always say the side too.
 - **The rest of the town** (`town3d/street.ts`, `hud3d.ts`, `window3d/talk3d.ts`;

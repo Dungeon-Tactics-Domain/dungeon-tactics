@@ -85,8 +85,8 @@ const STANCE_NAMES: Record<Stance, [pt: string, en: string, helpPt: string, help
     'Pesa o perigo e recua depois de agir.',
     'Weighs danger, falls back after acting.',
   ],
-  group: ['Junto do grupo', 'With the party', 'Anda sem se afastar dos aliados.', 'Walks without leaving the allies.'],
-  hold: ['Guardar posição', 'Hold ground', 'Só anda o que a ação pede.', 'Walks only as far as the action needs.'],
+  group: ['Com o grupo', 'With party', 'Anda sem se afastar dos aliados.', 'Walks without leaving the allies.'],
+  hold: ['Ficar firme', 'Hold ground', 'Só anda o que a ação pede.', 'Walks only as far as the action needs.'],
 };
 
 export const conditionName = (c: Condition) => t(...CONDITION_NAMES[c]);

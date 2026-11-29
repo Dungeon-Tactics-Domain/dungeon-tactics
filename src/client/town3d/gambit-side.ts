@@ -3,9 +3,9 @@
 import { type Condition, type GambitLine, YIELD } from '../../content/gambits.ts';
 import { CONSUMABLE_IDS } from '../../shared/battle/bag.ts';
 import { sideOf } from '../../shared/battle/gambit-conditions.ts';
-import { abilityDetail, itemDetail } from '../battle-text.ts';
+import { itemDetail } from '../battle-text.ts';
 import { actName, conditionName, listName } from '../gambit-edit.ts';
-import { actHelp, type GambitView, helpLine, lineWhy, lockLine } from '../gambit-help.ts';
+import { actFacts, actHelp, type GambitView, helpLine, lineWhy, lockLine } from '../gambit-help.ts';
 import { COND_TABS, entries, type GambitList, type GambitScreen, lineAt, locked, slotOf } from '../gambit-state.ts';
 import { t } from '../i18n.ts';
 import { GB, IN, sideButton } from './gambit-layout.ts';
@@ -19,30 +19,29 @@ const wrapped = (says: string, y: number, maxH: number, size = 22, x = IN.x, w =
 
 // the line as its two halves, under the words of the sheet's column heads
 function sentence(line: GambitLine): Item[] {
-  const x = IN.x + 110,
-    name = (says: string, y: number) => text(says, x + 40, y, 22, 'ink', { max: IN.w - 164 });
+  const half = (says: string, picture: Item, name: string, y: number) => [
+    text(says, IN.x + 16, y, 18, 'soft'),
+    picture,
+    text(name, IN.x + 60, y + 36, 22, 'ink', { max: IN.w - 68 }),
+  ];
   return [
-    ...framed({ x: IN.x, y: 158, w: IN.w, h: 100 }, 'shade'),
-    text(t('Quando', 'When'), IN.x + 16, 186, 20, 'soft', { max: 86 }),
-    conditionPicture(line.when, x, 186, 30),
-    name(conditionName(line.when), 186),
-    text(t('Faço', 'I do'), IN.x + 16, 230, 20, 'soft', { max: 86 }),
-    actPicture(line.act, x, 230, 30),
-    name(actName(line.act), 230),
+    ...framed({ x: IN.x, y: 158, w: IN.w, h: 160 }, 'shade'),
+    ...half(t('Quando', 'When'), conditionPicture(line.when, IN.x + 16, 218, 30), conditionName(line.when), 182),
+    ...half(t('Faço', 'I do'), actPicture(line.act, IN.x + 16, 294, 30), actName(line.act), 258),
   ];
 }
 
 // what the stripe colours of the condition cells and the hand back stand for
 function legend(): Item[] {
-  const y = 980;
+  const y = 966;
   const sides = [t('Inimigo', 'Foe'), t('Aliado', 'Ally'), t('Eu', 'Me')];
   return [
     ...COND_TABS.flatMap((side, i) => [
-      fill({ x: IN.x + i * 108, y: y - 10, w: 8, h: 20 }, side),
-      text(sides[i], IN.x + i * 108 + 16, y, 18, 'soft', { max: 86 }),
+      fill({ x: IN.x + i * 150, y: y - 10, w: 8, h: 20 }, side),
+      text(sides[i], IN.x + i * 150 + 16, y, 18, 'soft', { max: 126 }),
     ]),
-    glyph('ret', IN.x + 324, y, 24),
-    text(t('Devolver', 'Hand back'), IN.x + 354, y, 18, 'soft', { max: 104 }),
+    glyph('ret', IN.x, y + 32, 24),
+    text(t('Devolver o controle', 'Hand back'), IN.x + 32, y + 32, 18, 'soft', { max: IN.w - 32 }),
   ];
 }
 
@@ -57,18 +56,18 @@ function linePanel(d: GambitView, s: GambitScreen): Parts {
     return only([title(here), wrapped(says, 170, 110), ...legend()]);
   }
   const { act } = line,
-    facts = act === YIELD ? actHelp(act, d.bag) : CONSUMABLE_IDS.has(act) ? itemDetail(act) : abilityDetail(act),
+    facts = act === YIELD ? actHelp(act, d.bag) : CONSUMABLE_IDS.has(act) ? itemDetail(act) : actFacts(act),
     lock = act === YIELD ? null : lockLine(d, act, s.row);
   return only([
     title(`${here} · ${listName(slotOf(s.row))}`),
     ...sentence(line),
-    wrapped(lineWhy(d, line), 276, 80),
-    actPicture(act, IN.x, 402, 64),
-    text(actName(act), IN.x + 80, 402, 26, 'ink', { max: IN.w - 164 }),
-    ...chip(act, d.bag, IN.x + IN.w, 402),
-    wrapped(facts, 450, 130, 20),
+    wrapped(lineWhy(d, line), 330, 116),
+    actPicture(act, IN.x, 482, 64),
+    text(actName(act), IN.x + 80, 482, 26, 'ink', { max: IN.w - 188 }),
+    ...chip(act, d.bag, IN.x + IN.w, 482),
+    wrapped(facts, 526, 290, 20),
     ...(lock
-      ? [...framed({ x: IN.x, y: 600, w: IN.w, h: 90 }, 'selfTint'), wrapped(lock, 614, 62, 20, IN.x + 14, IN.w - 28)]
+      ? [...framed({ x: IN.x, y: 820, w: IN.w, h: 130 }, 'selfTint'), wrapped(lock, 828, 116, 20, IN.x + 14, IN.w - 28)]
       : []),
     ...legend(),
   ]);
@@ -91,16 +90,16 @@ function listPanel(d: GambitView, s: GambitScreen, list: GambitList): Parts {
       current = !!line && (cond ? line.when : line.act) === value,
       says = cond ? conditionName(value as Condition) : actName(value),
       cost = cond ? [] : chip(value, d.bag, box.x + box.w - 10, cy),
-      right = box.x + box.w - (cost.length ? 92 : 14);
+      right = box.x + box.w - (cost.length ? 118 : 14);
     return {
       hits: [{ id, box, name: current ? `${says}, ${t('atual', 'current')}` : says, on: 'paper', picked: current }],
       items: [
         ...framed(box, cond ? `${sideOf(value as Condition)}Tint` : 'shade', s.at === id),
         ...(current ? [fill({ x: box.x + 3, y: box.y + 3, w: 8, h: box.h - 6 }, 'edge')] : []),
         cond ? conditionPicture(value as Condition, box.x + 22, cy, 40) : actPicture(value, box.x + 22, cy, 44),
-        text(says, box.x + 80, cy, 20, 'ink', { max: right - box.x - 80 - (current ? 76 : 0) }),
+        text(says, box.x + 80, cy, 20, 'ink', { max: right - box.x - 80 - (current ? 34 : 0) }),
         ...cost,
-        ...(current ? [text(t('atual', 'current'), right, cy, 18, 'soft', { align: 'r', max: 68 })] : []),
+        ...(current ? [glyph('star', right - 26, cy, 24)] : []),
       ],
     };
   });
@@ -127,11 +126,12 @@ function listPanel(d: GambitView, s: GambitScreen, list: GambitList): Parts {
 // the buttons of a line in hand or of a question
 type Choice = [id: string, label: string, line: number, half?: 0 | 1];
 const choices = (s: GambitScreen, rows: Choice[]) =>
-  rows.map(([id, label, line, half]) => button(id, sideButton(290, line, half), label, { focus: s.at === id }));
+  rows.map(([id, label, line, half]) => button(id, sideButton(340, line, half), label, { focus: s.at === id }));
 
 function liftPanel(s: GambitScreen, d: GambitView): Parts {
-  const row = s.lift!.row;
-  const heading = t(`Linha ${row + 1} na mão`, `Line ${row + 1} in hand`);
+  const { row, from } = s.lift!;
+  const place = from === row ? `${row + 1}` : `${from + 1} → ${row + 1}`;
+  const heading = t(`Linha ${place} na mão`, `Line ${place} in hand`);
   return join(
     only([title(heading), ...sentence(lineAt(d.gambit, row)!), ...legend()]),
     ...choices(s, [
@@ -148,7 +148,7 @@ function askPanel(s: GambitScreen, d: GambitView): Parts {
   const erase = s.ask === 'erase';
   const heading = erase ? t('Apagar a linha?', 'Erase the line?') : t('Restaurar o padrão?', 'Restore the preset?');
   return join(
-    only([title(heading), wrapped(helpLine(s, d), 170, 100)]),
+    only([title(heading), wrapped(helpLine(s, d), 170, 160)]),
     ...choices(s, [
       ['keep', t('Manter', 'Keep'), 0, 0],
       ['yes', erase ? t('Apagar', 'Erase') : t('Restaurar', 'Restore'), 0, 1],

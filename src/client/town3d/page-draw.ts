@@ -158,7 +158,7 @@ export class PageDraw {
       );
       const at = frame.box({ x: it.x, y: it.y, w: 0, h: 0 });
       const left = it.align === 'r' ? at.x - m.scale.x : it.align === 'c' ? at.x - m.scale.x / 2 : at.x;
-      m.position.set(left + m.scale.x / 2, -(at.y + (it.wrap ? m.scale.y / 2 : 0)), 0);
+      m.position.set(left + m.scale.x / 2, -(at.y + (it.wrap && !it.mid ? m.scale.y / 2 : 0)), 0);
       add(m, 64, 1, it.row);
     };
     // each button's plate first: lit by the frame for the one in focus and the picked one

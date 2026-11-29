@@ -10,7 +10,7 @@ turn. Nothing is copied from the original: the conditions, presets and rules are
   *condition → action*, switched on or off, and moves up or down. Every condition and every action of the class is free
   from the start; items go only in the Secondary list.
 - **Stance**, how the hero walks: Advance (as the enemy AI), Cautious (weighs the tiles the foes reach three times as
-  much, falls back after acting), With the party (stays near the allies), Hold ground (walks only as far as the action
+  much, falls back after acting), With party (stays near the allies), Hold ground (walks only as far as the action
   needs, and never afterwards).
 - **Hand back** is an action like any other: when its line is true, Auto stops and the turn is the player's. Every class
   preset starts with "Ally below 25% → Hand back", switched on. No preset spends an item.
@@ -68,11 +68,11 @@ An expedition that plays itself, conditions bought in the shop, lines that only 
 ## Balance
 
 Nov 28 simulations, the class presets (hand-backs played by the AI) against the AI playing the heroes. The warrior and
-the rogue went from Advance to With the party, the best of the changes tried on 80 expeditions. Over those and 160
+the rogue went from Advance to With party, the best of the changes tried on 80 expeditions. Over those and 160
 unseen ones (240 in all): expeditions completed 111 (before: 109; AI: 129), rooms won 1097 (before: 1112; AI: 1144),
 heroes fallen 1057 (before: 1229; AI: 1087). Fewer heroes fall, expeditions are completed about as often. On the unseen
 seeds alone the change completed fewer (68 against 78).
 
 The lancer was measured in the warrior's place, 240 expeditions (completed on seeds 1–80 / 101–260 / total, then heroes
-fallen per room): AI 48 / 78 / 126, 0.881; its preset (Advance) 31 / 77 / 108, 0.937; With the party 37 / 74 / 111,
+fallen per room): AI 48 / 78 / 126, 0.881; its preset (Advance) 31 / 77 / 108, 0.937; With party 37 / 74 / 111,
 0.921; Cautious 34 / 70 / 104, 0.925. No stance wins both ranges, so nothing changed. Balance is decided by playing.

@@ -47,7 +47,7 @@ const POOL_EDGE: Record<string, Tone> = { mana: 'mp', stamina: 'sp' };
 export function chip(act: string, bag: Record<string, number>, right: number, cy: number, ink: 'ink' | 'soft' = 'ink') {
   const says = costChip(act, bag);
   if (!says) return [];
-  const w = 70,
+  const w = 96,
     box = { x: right - w, y: cy - 15, w, h: 30 };
   const cost = ABILITIES[act]?.cost;
   return [
@@ -89,7 +89,7 @@ export function button(id: string, box: Box, label: string, o: ButtonLook = {}):
       ...(o.picture ? [glyph(o.picture, box.x + 12, cy, 26)] : []),
       text(label, box.x + left + (box.w - left - right) / 2, cy, 20, dark ? 'gold' : 'ink', {
         align: 'c',
-        max: box.w - left - right - (o.picture ? 4 : 16),
+        max: box.w - left - right - (o.picture ? 4 : 6),
       }),
     ],
   };

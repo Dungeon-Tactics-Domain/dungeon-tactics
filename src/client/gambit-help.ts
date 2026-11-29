@@ -4,7 +4,7 @@
 import { type Condition, type Gambit, type GambitLine, STANCES, type Stance, YIELD } from '../content/gambits.ts';
 import { ABILITIES } from '../shared/battle/abilities.ts';
 import { CONSUMABLE_IDS } from '../shared/battle/bag.ts';
-import { abilityDetail, itemDetail } from './battle-text.ts';
+import { abilityPages, itemDetail } from './battle-text.ts';
 import { actName, conditionName, listName, stanceHelp } from './gambit-edit.ts';
 import {
   cellOf,
@@ -70,13 +70,21 @@ export function condHelp(c: Condition, name: string): string {
   return t(`${conditionName(c)}: vale quando ${pt}.`, `${conditionName(c)}: holds when ${en}.`);
 }
 
+// an ability's facts without how a charge is aimed, which a hero on Auto handles alone: the long text does not fit
+export function actFacts(id: string): string {
+  const [hit, more, cost] = abilityPages(id);
+  const { charge } = ABILITIES[id];
+  if (charge) cost.splice(-1, 1, t(`carrega ${charge} tiques`, `charges ${charge} ticks`));
+  return [...hit, ...more, ...cost].join(' · ');
+}
+
 export function actHelp(act: string, bag: Record<string, number>): string {
   if (act === YIELD)
     return t(
       'Devolver o controle: o turno fica com você, para jogar na mão.',
       'Hand back: the turn stays with you, to play by hand.',
     );
-  if (!CONSUMABLE_IDS.has(act)) return `${actName(act)}: ${abilityDetail(act)}`;
+  if (!CONSUMABLE_IDS.has(act)) return `${actName(act)}: ${actFacts(act)}`;
   const n = bag[act] ?? 0;
   const left = n ? t(`${n} na bolsa`, `${n} in the bag`) : t('nenhum na bolsa', 'none in the bag');
   return `${actName(act)}: ${itemDetail(act)} · ${left}`;
