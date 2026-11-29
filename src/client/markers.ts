@@ -48,9 +48,22 @@ const MODEL: Record<string, string> = {
   bone_boss: 'bone_boss',
 };
 export const modelOf = (def: string): string => MODEL[baseDef(def)] ?? UNIT_DEFS[def].model ?? ''; // '' = no model (the Beacon)
-// the KayKit models rendered to public/chars (scripts/portraits.mjs); Fernando's monsters have none yet (Nov 29), so their
-// portrait is the letter, not a missing file
-const PORTRAITS = new Set(['knight', 'ranger', 'mage', 'rogue', 'rogue_hooded', 'lancer', 'barbarian']);
+// the KayKit models rendered to public/chars (scripts/portraits.mjs); Fernando's monsters wear their ChatGPT concept art
+// cropped to the face, an internal placeholder until rendered portraits exist (Nov 29)
+const PORTRAITS = new Set([
+  'knight',
+  'ranger',
+  'mage',
+  'rogue',
+  'rogue_hooded',
+  'lancer',
+  'barbarian',
+  'bat',
+  'slime',
+  'wolf',
+  'mimic',
+  'bone_boss',
+]);
 export const portraitUrl = (def: string): string => {
   const m = modelOf(def);
   return PORTRAITS.has(m) || m.startsWith('skeleton_') ? `/chars/${m}.webp` : '';

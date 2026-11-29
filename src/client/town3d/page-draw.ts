@@ -245,7 +245,7 @@ export class PageDraw {
     };
     // one texture per picture; one asked for while its picture still loads is fitted when it lands
     let tex = this.pictures.get(url);
-    // no rendered portrait (Fernando's monsters, Nov 29): an empty face, not a request for a missing file
+    // no rendered portrait: an empty face, not a request for a missing file
     if (!tex && url) {
       const made = (tex = new TextureLoader().load(url, () => made.dispatchEvent({ type: 'ready' } as never)));
       if (url === ATLAS_URL) made.magFilter = NearestFilter; // pixel art, kept crisp

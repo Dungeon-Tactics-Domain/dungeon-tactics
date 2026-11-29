@@ -178,7 +178,7 @@ class Sheet {
     this.faceOf = u.def;
     this.face = battleFace(u.def);
     this.frame = -1;
-    const pic = portraitUrl(u.def); // '' with no rendered portrait (Fernando's monsters): no face, no missing file
+    const pic = portraitUrl(u.def); // '' with no rendered portrait: no face, no missing file
     const mine = () => this.faceOf === u.def; // a slow image must not land on the next unit's portrait
     if (this.face) {
       const n = this.face.frames;

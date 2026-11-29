@@ -74,7 +74,7 @@ export class Pen {
     };
     // one texture per picture; a face asked for while its picture still loads is fitted when it lands
     let tex = this.faces.get(url);
-    // no rendered portrait (Fernando's monsters, Nov 29): an empty face, not a request for a missing file
+    // no rendered portrait: an empty face, not a request for a missing file
     if (!tex && url) {
       const made = (tex = new TextureLoader().load(url, () => made.dispatchEvent({ type: 'ready' } as never)));
       this.faces.set(url, tex);

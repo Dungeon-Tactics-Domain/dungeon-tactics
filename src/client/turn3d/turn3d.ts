@@ -168,7 +168,7 @@ export class Turn3d implements Ui3dScreen {
     // the HUD's .tinted filter, approximated: the face's light in the unit's glow colour
     if (tint) un.uTint.value.set(...(hex(tint) as [number, number, number]), 0.55);
     c.face = battleFace(u.def);
-    const pic = portraitUrl(u.def); // '' with no rendered portrait (Fernando's monsters): no face, no missing file
+    const pic = portraitUrl(u.def); // '' with no rendered portrait: no face, no missing file
     if (c.face) {
       const n = c.face.frames;
       c.crop = (frame) => uv.set((frame + (1 - INNER) / 2) / n, 0, INNER / n, 1);

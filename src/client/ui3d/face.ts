@@ -30,7 +30,7 @@ export function faceMesh(faces: Faces, def: string, expr: Expression, b: Box, re
     ready();
   };
   let tex = faces.get(url);
-  // no rendered portrait (Fernando's monsters, Nov 29): an empty face, not a request for a missing file
+  // no rendered portrait: an empty face, not a request for a missing file
   if (!tex && url) {
     const made = (tex = new TextureLoader().load(url, () => made.dispatchEvent({ type: 'ready' } as never)));
     faces.set(url, tex);

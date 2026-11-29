@@ -37,13 +37,13 @@ describe('marker heights', () => {
     expect(MARKER.arrowY - MARKER.arrowBob - MARKER.arrowHalf).toBeGreaterThan(MARKER.barY + MARKER.barHalf);
   });
 
-  // Nov 29 smoke: the boss room asked for /chars/bat.webp and /chars/bone_boss.webp, files that never existed
+  // Nov 29 smoke: the boss room once asked for /chars/bat.webp and /chars/bone_boss.webp before those files existed
   it('a portrait is a rendered file or none, never a missing one', () => {
     for (const { id } of UNIT_LIST) {
       const url = portraitUrl(id);
       if (url) expect(existsSync(`public${url}`), id).toBe(true);
     }
     expect(portraitUrl('warrior')).toBe('/chars/knight.webp');
-    expect(portraitUrl('bone_boss')).toBe('');
+    expect(portraitUrl('bone_boss')).toBe('/chars/bone_boss.webp'); // the concept-art placeholder (Nov 29)
   });
 });

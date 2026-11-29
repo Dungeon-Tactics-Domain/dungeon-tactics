@@ -36,6 +36,9 @@ models/bestiary/*/*.glb (Debug › Bestiary, since Nov 29, 2026) - INTERNAL PLAC
   the repainted textures made with FLUX.2 Klein under its non-commercial licence, and the designs drawn with
   third-party games as reference. Shown only in the debug bestiary, with an "internal placeholder" seal; to be
   replaced or cleared before any commercial use.
+chars/bat.webp, slime.webp, wolf.webp, mimic.webp and bone_boss.webp (the monsters' portraits, since Nov 29, 2026)
+  Cropped from the ChatGPT concept art of Fernando's monsters, drawn with third-party games as reference.
+  Internal placeholders, to be replaced or cleared before any commercial use.
 chars/*.webp (the other 9 portraits)
   Rendered from the characters themselves by scripts/portraits.mjs.
 chars/px/*.webp (faces in the dialogue box, since Nov 15, 2026)
