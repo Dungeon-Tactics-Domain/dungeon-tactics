@@ -230,6 +230,11 @@ parseGrid and withRamps (grid.ts).
 - `src/client/result3d/result-layout.ts` — where the 3D result sits (band, plates, rows, buttons) in either layout; pure.
 - `src/client/town3d/town3d.ts` — Town3d: the town's windows in 3D, one screen that draws the page it is handed over its own unseen buttons.
 - `src/client/town3d/page-draw.ts` — PageDraw: a town page's items and button plates as meshes of the 3D layer, and their colours.
+- `src/client/town3d/gambit3d.ts` — gambitWindow(): the 3D gambit screen at work, feeding its state the keys, pad, pointer and back button and drawing it again.
+- `src/client/town3d/gambit-view.ts` — the 3D gambit screen's page (help line, hero, the sheet of twelve lines) and where an arrow takes its cursor; pure.
+- `src/client/town3d/gambit-side.ts` — the gambit page's side panel: the line explained, the open list, the moves of a line in hand and the questions; pure.
+- `src/client/town3d/gambit-pieces.ts` — the gambit page's small pieces: framed cells, buttons, switch, condition and action pictures, cost chip; pure.
+- `src/client/town3d/gambit-layout.ts` — where the 3D gambit screen puts its parts, in reference px; pure numbers.
 - `src/client/town3d/screens.ts` — mountTown3d(): the 3D Shop, Tavern and Party at work (read the saved game, show the page, run the pressed button through the same rules, save).
 - `src/client/town3d/page.ts` — what a 3D town window shows: a flat list of things to draw and of buttons, in reference px, and the buttons the cursor can go to where they are seen (`seen`: the list scrolled) and where an arrow takes it (`step`); pure.
 - `src/client/town3d/shop-view.ts` — the pages of the 3D Shop and Tavern (commands, scrolling list, the picked row's box and action); pure.

@@ -25,6 +25,12 @@ heroes with their switch and an Edit button; the town opens one member's editor.
 windows is open. Outside an expedition (quick battle, developer battle) a hero uses its class preset, the switch lasts
 that battle only, and there is nothing to edit.
 
+In town on a PC the member's editor is a 3D screen (`town3d/gambit3d.ts`): the twelve lines on one sheet, the hero with
+life, mana and stamina on the left (full in town; the bag shown is the one a descent starts with), and on the right the
+line under the cursor explained, the list of conditions or actions, the moves of a picked line or the question before
+erasing and restoring. A line switches from its switch or with Space; pressing its number picks it up to move or erase
+(Del). A touch tablet and a page below the design scale keep the sheet editor, as the battle and the map do for now.
+
 ## How a turn is played
 
 `src/shared/battle/gambit-turn.ts`, deterministic, with the battle's own dice.
@@ -52,6 +58,7 @@ true.
 - Browser: `src/client/gambits.ts` and `gambit-store.ts` (`dt:gambit`, part of the save slot), `auto-turn.ts` (who is on
   Auto, the line that says what a turn did), `gambit-edit.ts` (line operations and names), `game/turn-loop.ts`,
   `game/auto-panel.ts`, `game/gambit-ui.ts`.
+- 3D screen: `gambit-state.ts`, `gambit-help.ts`, `gambit-glyphs.ts` and `town3d/gambit*.ts`.
 - The enemy AI is unchanged.
 
 ## Left out for now

@@ -2,16 +2,20 @@
 // Auto and the expedition map) and one hero's editor (those two and the town's Party screen): the two lists, a line's
 // condition and action, and the stance. Each change is saved at once and the window reopens itself.
 import { CONDITIONS, type Gambit, PRESETS, STANCES } from '../../content/gambits.ts';
+import { START_BAG } from '../../content/items.ts';
 import type { Job } from '../../content/party.ts';
 import type { ActionKind } from '../../shared/battle/action-slots.ts';
+import { withGear } from '../../shared/battle/equipment.ts';
 import { UNIT_DEFS } from '../../shared/battle/units.ts';
 import { dialog, secondTap } from '../dialog.ts';
 import * as edit from '../gambit-edit.ts';
+import type { GambitOpen } from '../gambit-help.ts';
 import { loadGambits, saveGambits } from '../gambit-store.ts';
 import { gambitOf, isAuto, restoreGambit, setAuto, setGambit } from '../gambits.ts';
 import { stillFace } from '../hud-pieces.ts';
 import { t, unitName } from '../i18n.ts';
 import { button, el } from '../icons.ts';
+import { loadEquip } from '../sheet-lines.ts';
 import { group } from './crawl.ts';
 import { type SheetRow, showSheet } from './sheets.ts';
 
@@ -118,6 +122,33 @@ export function partyGambits(ids: string[], onBack: () => void) {
         };
       });
   heroesWindow(heroes, onBack);
+}
+
+// what the town's 3D screen reads and changes (town3d/gambit3d.ts): in town the pools are full, with the gear worn, and
+// the bag is the one a descent starts with
+export function townGambit(h: Member, onBack: () => void): GambitOpen {
+  return {
+    data: () => {
+      const unit = withGear(UNIT_DEFS[h.job], loadEquip()[h.member]);
+      const full = (n?: number): [number, number] | undefined => (n === undefined ? undefined : [n, n]);
+      const saved = loadGambits();
+      return {
+        name: h.name,
+        def: h.def,
+        className: unitName(h.job),
+        kit: unit.abilities,
+        gambit: gambitOf(saved, h.member, h.job),
+        auto: isAuto(saved, h.member),
+        pools: { hp: [unit.hp, unit.hp], mana: full(unit.vars?.mana), stamina: full(unit.vars?.stamina) },
+        bag: START_BAG,
+        bagName: t('Bolsa ao descer', 'Bag at the descent'),
+      };
+    },
+    save: (g) => saveGambits(setGambit(loadGambits(), h.member, h.job, g)),
+    restore: () => saveGambits(restoreGambit(loadGambits(), h.member, h.job)),
+    toggleAuto: () => saveGambits(setAuto(loadGambits(), h.member, !isAuto(loadGambits(), h.member))),
+    onBack,
+  };
 }
 
 export function editGambit(h: Member, onBack: () => void, slot: ActionKind = 'main', at = 0, side = false) {

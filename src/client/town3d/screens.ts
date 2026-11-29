@@ -10,7 +10,7 @@ import { Options3d } from '../flow3d/options3d.ts';
 import { Sheet3d } from '../flow3d/sheet3d.ts';
 import { loadGambits, saveGambits } from '../gambit-store.ts';
 import { forgetGambit } from '../gambits.ts';
-import { editGambit } from '../game/gambit-ui.ts';
+import { editGambit, townGambit } from '../game/gambit-ui.ts';
 import { changeClass, dismiss, type Job, recruit, roster, toggleDeploy } from '../group.ts';
 import { Effects3d } from '../hints3d/effects3d.ts';
 import { t } from '../i18n.ts';
@@ -22,9 +22,11 @@ import { store } from '../store.ts';
 import type { PartyView } from '../town-party.ts';
 import { loadGroup, saveGroup } from '../town-ui.ts';
 import { Ui3dLayer } from '../ui3d/layer.ts';
+import { MIN_SCALE } from '../ui3d/layout.ts';
 import { Note3d } from '../window3d/note3d.ts';
 import { Talk3d } from '../window3d/talk3d.ts';
 import { Tools3d } from '../window3d/tools3d.ts';
+import { gambitWindow } from './gambit3d.ts';
 import { TownHud3d } from './hud3d.ts';
 import { Map3d } from './map3d.ts';
 import { Pad3d } from './pad3d.ts';
@@ -259,7 +261,11 @@ export function mountTown3d(root: HTMLElement) {
           const m = roster(g).find((x) => x.id === id)!;
           win.close(); // the editor's sheet would sit hidden under a town window
           sfx('confirm');
-          return editGambit({ member: m.id, def: m.cls, name: m.name, job: m.cls }, () => party(back, { id: m.id }));
+          const hero = { member: m.id, def: m.cls, name: m.name, job: m.cls };
+          const again = () => party(back, { id: m.id });
+          // the 3D screen is the PC's for now: a touch tablet and a page too small for its text keep the sheet editor
+          if (ui.tap || ui.scale < MIN_SCALE) return editGambit(hero, again);
+          return gambitWindow(ui, townGambit(hero, again));
         }
         if (kind === 'job') {
           if (arg !== g.members.find((m) => m.id === id)?.cls) saveGroup(changeClass(g, id!, arg as Job));

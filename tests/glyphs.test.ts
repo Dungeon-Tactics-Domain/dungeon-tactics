@@ -133,7 +133,18 @@ describe('the table: action, key, pad button', () => {
   });
 
   it('the actions the pad has no button for hide with its icons', () => {
-    expect(PADLESS).toEqual(['wait', 'face', 'cycle', 'slots', 'recenter', 'fps', 'redo', 'live']);
+    expect(PADLESS).toEqual([
+      'wait',
+      'face',
+      'cycle',
+      'slots',
+      'recenter',
+      'fps',
+      'redo',
+      'live',
+      'lineSwitch',
+      'lineErase',
+    ]);
     for (const a of PADLESS) {
       expect(capsOf(a, 'xbox'), a).toBeNull();
       expect(capsOf(a, 'keyboard')?.length, a).toBeGreaterThan(0);
