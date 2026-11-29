@@ -1934,3 +1934,49 @@ body:has(.overlay.sheet3d) .hud > .ui3d-layer {
 #app:has(.mapedit) .board {
   touch-action: none;
 }
+
+/* Debug › Bestiary (game/bestiary-view.ts, Nov 29): a developer's window, seen in HTML over its own 3D stage (no 3D
+   screen draws over it); paper and ink of the 3D kit, the chosen button also marked by its ✓ */
+.dialog.bestiary {
+  width: min(1100px, 100%);
+  background: var(--ui3d-paper);
+  color: var(--ui3d-ink);
+  border-color: var(--ui3d-edge);
+}
+.bestiary-view {
+  position: relative;
+  margin-bottom: 10px;
+}
+.bestiary-stage {
+  display: block;
+  width: 100%;
+  height: min(44vh, 480px); /* the clip row stays in view at 1600x1000 */
+  touch-action: none; /* the orbit takes the drag and the pinch */
+}
+.bestiary-status,
+.bestiary-seal {
+  position: absolute;
+  left: 8px;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: var(--fs-sm);
+  background: var(--ui3d-paper);
+  color: var(--ui3d-ink);
+}
+.bestiary-status:empty {
+  display: none;
+}
+.bestiary-status {
+  bottom: 8px;
+}
+.bestiary-seal {
+  top: 8px;
+  right: 8px;
+  border: 2px solid var(--ui3d-town-down);
+}
+.bestiary [aria-pressed="true"] {
+  border-color: var(--ui3d-edge);
+}
+.bestiary [aria-pressed="true"]::before {
+  content: "✓";
+}

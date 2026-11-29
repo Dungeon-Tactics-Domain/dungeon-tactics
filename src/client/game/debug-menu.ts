@@ -1,7 +1,8 @@
 // The debug panel (Fernando, Nov 25: "o menu debug deve ser um menu separado do esc ... com varios comandos tipo spawnar
 // mosntro novo no mapa, mudar a formula de balanceamento e cover ... no meio da luta"): F2 or the pad's L3 open and close
 // it in a battle; with ?debug=1, a row of Options opens it for a finger. It is the Options screen (flow3d/options3d.ts)
-// with a board of its own, so keys, pad and touch work as there: Spawn, Units, Shot rules, Pixel effect, Models, Tools, Map builder. The
+// with a board of its own, so keys, pad and touch work as there: Spawn, Units, Shot rules, Pixel effect, Models, Tools (with the
+// Bestiary, bestiary-view.ts), Map builder. The
 // battle changes are shared/battle/debug.ts; each closes the panel and leaves the battle as an Undo does (settle)
 import { forgetUndo, healAll, killAt, spawnClasses, spawnUnit } from '../../shared/battle/debug.ts';
 import { checkOutcome } from '../../shared/battle/outcome.ts';
@@ -222,8 +223,8 @@ function groups(g: Game): OptionsGroup[] {
     {
       title: t('Ferramentas', 'Tools'),
       help: t(
-        'O contador de desempenho e o construtor de batalhas.',
-        'The performance counter and the battle builder.',
+        'O contador de desempenho, o construtor de batalhas e o bestiário.',
+        'The performance counter, the battle builder and the bestiary.',
       ),
       rows: [
         {
@@ -251,6 +252,17 @@ function groups(g: Game): OptionsGroup[] {
           run: () => {
             close();
             openBattleBuilder();
+          },
+        },
+        {
+          link: t('Bestiário', 'Bestiary'),
+          help: t(
+            'Os modelos 3D de cada monstro, em cada versão em teste, numa cripta do jogo: arraste para girar, roda para aproximar, e cada animação por nome.',
+            'Each monster’s 3D models, in every version under test, in one of the game’s crypts: drag to turn, wheel to zoom, and each animation by name.',
+          ),
+          run: () => {
+            close();
+            void import('./bestiary-view.ts').then((m) => m.openBestiary()); // its own chunk: the orbit and the viewer load only here
           },
         },
       ],

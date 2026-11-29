@@ -30,6 +30,12 @@ models/rat.glb, models/spider.glb and models/bat.glb (the swarm creatures, since
 models/bat_own.glb (the bat, since Nov 29, 2026)
   Our own model: modelled, rigged, painted and animated by Fernando Fonteles for this game.
   Clips renamed by scripts/assets/bat-own.mjs. The Quaternius bat above stays as Debug › Models › Bat › Old.
+models/bestiary/*/*.glb (Debug › Bestiary, since Nov 29, 2026) - INTERNAL PLACEHOLDERS, not game units
+  mimic/tripo, repainted, hi3d_copied, hi3d_rig; slime/tripo, repainted, hi3d_rig; wolf/tripo, repainted;
+  bat/tripo, repainted, veteran. Meshes generated with Tripo or Hi3D (rigged and animated by Fernando Fonteles);
+  the repainted textures made with FLUX.2 Klein under its non-commercial licence, and the designs drawn with
+  third-party games as reference. Shown only in the debug bestiary, with an "internal placeholder" seal; to be
+  replaced or cleared before any commercial use.
 chars/*.webp (the other 9 portraits)
   Rendered from the characters themselves by scripts/portraits.mjs.
 chars/px/*.webp (faces in the dialogue box, since Nov 15, 2026)

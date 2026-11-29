@@ -100,6 +100,7 @@ parseGrid and withRamps (grid.ts).
 - `src/content/gambits.ts` — gambit conditions, stances, list sizes and each class's preset; played by src/shared/battle/gambit-turn.ts.
 - `src/content/map-palette.ts` — the map builder's palette (PALETTE, PLAIN_GROUND): every tile kind the maps and crawl themes use, with its terrain.
 - `src/content/party.ts` — party classes (JOBS), the 4 story members and the recruit names in order; rules in src/client/group.ts.
+- `src/content/bestiary.ts` — Debug › Bestiary's placeholder monsters (BESTIARY): each generation method's GLB in public/models/bestiary, shown with the internal-placeholder seal; merged with the game's enemies by src/client/bestiary.ts.
 - `src/content/faces.json` — painted face sheets for the dialogue box and the battle HUD.
 - `src/content/crawl/rooms.ts` — crawl party, enemy groups by depth, the boss group, room themes, the expedition numbers (CRAWL_RUN) and the gold drops (CRAWL_GOLD); read by generateRoom (src/shared/crawl/generate.ts) and expeditionMap and winRoom (expedition.ts).
 - `src/content/crawl/town.ts` — the walkable town map (TOWN), its places and doors, the start, the Guild spots and the townsfolk with their rumours; rules in src/client/town-map.ts, walking in src/client/game/town.ts.
@@ -137,6 +138,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/menu-state.ts` — whether the command menu and "Execute?" show (menuUp) and what a tap on an empty tile, the hero, its sheet, another unit or a turn card does to it; pure.
 - `src/client/unit-peek.ts` — another unit's look-only mini menu (Status, Abilities, Show range) in the notice window.
 - `src/client/command.ts` — FFT command menu (Move, Abilities, Wait, Status) and the turn screens: which one shows, what each key leads to and where Cancel goes back to.
+- `src/client/bestiary.ts` — Debug › Bestiary's list and picks: the game's enemies by model with each file as a version (gameMonsters), the placeholders merged in (catalogue), clips with their 12 fps twins (clipRows) and the picker; pure.
 - `src/client/gambits.ts` — each member's Auto switch and gambit lists (dt:gambit) and their parse; pure.
 - `src/client/gambit-store.ts` — reads and writes the saved gambits.
 - `src/client/auto-turn.ts` — the Auto heroes of one battle: who plays by gambit, which turn the player keeps and the line that says what a turn did, with the battle's history of them; pure.
@@ -338,7 +340,8 @@ parseGrid and withRamps (grid.ts).
 - `src/client/game/town-folk.ts` — the townsfolk: who strolls, who is being talked to, the rumour each tells next.
 - `src/client/game/town-hud.ts` — the town's HUD and the window of a place.
 - `src/client/game/crawl.ts` — the town menu and quest gate (drawn by town3d/street.ts), the quest's commands, the expedition save and its gold, and the way home.
-- `src/client/game/debug-menu.ts` — the debug panel (F2, the pad's L3): the Options screen with its own board of Spawn, Units, Shot rules, Pixel effect and Tools, and settling the battle after a change.
+- `src/client/game/debug-menu.ts` — the debug panel (F2, the pad's L3): the Options screen with its own board of Spawn, Units, Shot rules, Pixel effect and Tools (with the Bestiary), and settling the battle after a change.
+- `src/client/game/bestiary-view.ts` — Debug › Bestiary: the 3D model viewer window (own renderer, orbit, the game's crypt mood and floor, version and clip buttons, the placeholder seal), freed on close.
 - `src/client/game/debug-battle.ts` — Debug › Battle builder: open it with this battle's map and starting units, and from a battle its Play opened, back to it and the live map edit on and off.
 - `src/client/game/debug-builder.ts` — Debug › Map builder: open the builder on this battle's map or a blank 8, 12 or 16 square one, and back to the builder from a battle its Play opened.
 - `src/client/game/debug-bodies.ts` — Debug › Models: height (2 to 5 heads), the new or the old bat, and man or woman per living humanoid of the battle; a change saves and reloads the battle where it stands.

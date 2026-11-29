@@ -324,9 +324,10 @@ export class Ambience {
   }
 }
 
-// downloads the models of this map's surroundings (in parallel with the scene's) and assembles everything
-export async function loadAmbience(grid: Grid): Promise<Ambience> {
-  const mood = MOODS[kindOf(grid)];
+// downloads the models of this map's surroundings (in parallel with the scene's) and assembles everything; `kind` for a
+// grid that is no map of the game (the bestiary's crypt floor, game/bestiary-view.ts)
+export async function loadAmbience(grid: Grid, kind: keyof typeof MOODS = kindOf(grid)): Promise<Ambience> {
+  const mood = MOODS[kind];
   const names = [...new Set([...mood.props.map((p) => p.model), ...(mood.walls ? [...WALL, TORCH] : [])])];
   const loader = new GLTFLoader();
   const models = new Map(
