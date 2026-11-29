@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { subOf } from '../../shared/battle/grid.ts';
 import { shotAt } from '../../shared/battle/shot.ts';
 import type { Shot } from '../../shared/battle/types.ts';
+import { marksOpacity } from '../mark-prefs.ts';
 import { circle, type Lit, litPaint, piece, rod } from './mark-kit.ts';
 import type { TileSpace } from './space.ts';
 
@@ -34,7 +35,13 @@ export function trajectory(
   const paint = (color: string, opacity = 1) =>
     style
       ? litPaint(style, color, { opacity, depthTest: false })
-      : new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false });
+      : new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity: opacity * marksOpacity(), // Options › Marks opacity (mark-prefs.ts)
+          depthTest: false,
+          depthWrite: false,
+        });
   // a ring lying on the ground, of mean radius `r` and half width `w`
   const ring = (r: number, w: number, color: string, opacity: number, n: number) =>
     style

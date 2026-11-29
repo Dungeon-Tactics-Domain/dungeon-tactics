@@ -7,6 +7,7 @@ import { parseSlowmo, SLOWMO_KEY } from '../hit-weight.ts';
 import { LANG, type Lang, setLang, t } from '../i18n.ts';
 import { glyphsOption, hintsOption, setTutorial, tutorialOn } from '../key-hints.ts';
 import { getLayout, setLayout } from '../layout-mode.ts';
+import { marksOpacityPct, previews, setMarksOpacity, setPreview } from '../mark-prefs.ts';
 import { type Motion, motion, setMotion } from '../motion.ts';
 import { type Go, type Option, percent, pick } from '../option-row.ts';
 import { screenButtons, setScreenButtons, touchDevice } from '../screen-buttons.ts';
@@ -237,6 +238,37 @@ export const settings = (o: OptionsContext): OptionsGroup[] => [
     ),
     rows: [
       marksOption(), // how the marks on the board are drawn (Nov 17, Fernando; options-marks.ts); on top since Nov 18 night
+      // FFT's look (Nov 29, Fernando): the previews beyond the move and ability tiles are off by default and the marks
+      // drawn at half their strength (mark-prefs.ts)
+      onOff(
+        t('Prévia de movimento', 'Movement preview'),
+        t(
+          'Ao andar: o caminho, as paradas que dão contra-ataque e o dano dele, o alcance do inimigo inspecionado, o alcance de outra unidade e o contorno de onde ainda dá para andar. Desligada, ficam só as casas azuis.',
+          'When moving: the path, the stops that draw a counter and its damage, the inspected enemy’s reach, another unit’s range and the outline of where it can still walk. Off, only the blue tiles stay.',
+        ),
+        () => previews().move,
+        (on) => setPreview('move', on),
+        true,
+      ),
+      onOff(
+        t('Prévia de habilidade', 'Ability preview'),
+        t(
+          'Ao mirar: o contorno do alcance, a trajetória do tiro, os contra-ataques que o golpe deixa e as linhas e casas das cargas. Desligada, ficam só as casas do alcance, da área e dos alvos e o dano previsto.',
+          'When aiming: the range outline, the shot’s path, the counters the strike leaves owed and the charges’ lines and tiles. Off, only the range, area and target tiles and the forecast damage stay.',
+        ),
+        () => previews().skill,
+        (on) => setPreview('skill', on),
+        true,
+      ),
+      percent(
+        t('Opacidade das marcações', 'Marks opacity'),
+        t(
+          'Quão fortes as casas, os aros e as linhas aparecem no mapa, em passos de 5%. As barras de vida não mudam.',
+          'How strong the tiles, rings and lines show on the map, in steps of 5%. The health bars do not change.',
+        ),
+        marksOpacityPct,
+        setMarksOpacity,
+      ),
       ...fullscreenOption(),
       pick(
         t('Reduzir movimento', 'Reduce motion'),

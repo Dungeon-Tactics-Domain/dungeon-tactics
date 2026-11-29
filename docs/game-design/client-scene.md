@@ -88,6 +88,11 @@ sun-like lights of its own, which follows the style as it is changed.
   the charge danger, the path studs, the cursor frame and arrow, the team ring and front arrow under each unit, the
   dotted range ring, the map's dotted border, the charge lines, the counter lines and arrows, and the shot preview
   (dots, landing ring, cast circle and its dashed line, the X; on the Agir tile screen, traced from the picked tile).
+- **Opacity** (Nov 29, Fernando): every piece above but the cursor takes Options → Display → Marks opacity
+  (`mark-prefs.ts` `marksOpacity`, default 50%) as a multiplier on its own opacity, in `litPaint` for the lit styles and
+  on each flat material; the health bars never do. Since the same day the ring under a unit shows only under the one
+  whose turn it is, in gold, and the previews beyond the move and ability tiles are off by default
+  ([client-battle-screen.md](client-battle-screen.md), "Previews and marks opacity").
 - **Luz (default):** light etched in the ground. A low strip with chamfered edges round each tile and a sheet of deep
   glass inside, glowing in the mark's colour and breathing slowly (FFT's blue move tile and ring of light).
 - **Pedra:** pieces of stone and metal. A chiselled stone curb round each tile (the terrain's own `tex/cliff.jpg` under

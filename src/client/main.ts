@@ -12,6 +12,7 @@ import { battleInput } from './battle-input.ts';
 import { beforeEvent } from './before-event.ts';
 import { bodyOf } from './camera-aim.ts';
 import { type Screen, startScreen } from './command.ts';
+import { enemyHand, handControl } from './enemy-hand.ts';
 import { fpsCounter } from './fps.ts';
 import { loadGambits, saveGambits } from './gambit-store.ts';
 import { autoPanel } from './game/auto-panel.ts';
@@ -26,6 +27,7 @@ import { BattleHud, eventLog, type HudActions, type HudView } from './hud.ts';
 import type { HudSkin } from './hud-skin.ts';
 import { confirm, freshUi, type Ui } from './interaction.ts';
 import type { KeyAction } from './keyboard.ts';
+import { gateMarks, previews } from './mark-prefs.ts';
 import { onMarkStyle } from './mark-style.ts';
 import { reducedMotion } from './motion.ts';
 import { onLeave, screenSignal } from './nav.ts';
@@ -202,8 +204,9 @@ export class Game implements TurnHost {
   frameTurn = () => this.scene.cam.turnFocus(bodyOf(this.battle.actor.pos, this.battle.actor.def));
 
   get heroTurn() {
-    // the battle builder may give either side to the player or the AI (scenarios.ts controlOf)
-    const mine = !AUTO && !this.battle.over && controlOf(this.sel.scenario, this.battle.actor.team) === 'player';
+    // the battle builder may give either side to the player or the AI (scenarios.ts controlOf); Debug the enemy's
+    const team = this.battle.over ? null : this.battle.actor.team;
+    const mine = !AUTO && !!team && handControl(controlOf(this.sel.scenario, team), team, enemyHand()) === 'player';
     return mine && !this.auto.plays(this.battle);
   }
 
@@ -213,7 +216,10 @@ export class Game implements TurnHost {
       this.scene.setDaylight(1 - turnsLeft(this.battle.state) / SURVIVE_TURNS);
     const s = this.turn.screen;
     const live = this.heroTurn && !this.busy && !this.behindTitle;
-    const { hl, ...m } = turnMarks(this.battle, s, ui, this.turn.cursor, live, this.turn.range);
+    // the previews (mark-prefs.ts): another unit's painted range is the movement preview's
+    const p = previews(),
+      range = p.move ? this.turn.range : null;
+    const { hl, ...m } = gateMarks(turnMarks(this.battle, s, ui, this.turn.cursor, live, range), s.k, p);
     this.scene.setHighlights(hl);
     this.scene.setChargePreview(m.charge);
     this.scene.setCounters(m.counters);

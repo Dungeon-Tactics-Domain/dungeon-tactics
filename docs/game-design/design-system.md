@@ -223,6 +223,10 @@ the choice (`dt:marks`, `?marks=`; a player option) and
   the meaning.
 - Colour is never the only signal: the tile patterns (plain, stripes, cross, full) stay as the glass's drawing and
   relief, and in the lit styles the heroes' ring is whole and the enemies' is broken in four.
+- The ring at a unit's feet shows only under the unit whose turn it is, in the acting gold `#ffd479` (Nov 29, FFT's
+  look); the sides read from the health bars (hero `#3d9bff`, enemy `#ff4d4d`).
+- Options → Display also holds Movement preview and Ability preview (off by default) and Marks opacity (`percent()`,
+  default 50%, a multiplier on every mark's own opacity; never the cursor or the health bars), `mark-prefs.ts`.
 - The pulse stops under Reduce motion.
 - The turn-order number beside each health bar is the side's colour (hero `#7cc4ff`, enemy `#ff7fb6`, acting `#ffd75e`)
   over a dark edge (`#0c1020`), in Alegreya Sans 800.

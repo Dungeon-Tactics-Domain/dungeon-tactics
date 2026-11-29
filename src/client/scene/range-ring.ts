@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { type Grid, inBounds, posKey, subOf } from '../../shared/battle/grid.ts';
 import { cellsOf, gap } from '../../shared/battle/pathing.ts';
 import type { Pos } from '../../shared/battle/types.ts';
+import { marksOpacity } from '../mark-prefs.ts';
 import { type Ground, type Lit, onGround, type Path, piece } from './mark-kit.ts';
 import type { TileSpace } from './space.ts';
 
@@ -88,7 +89,7 @@ function outline(
     new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.9 * marksOpacity(), // Options › Marks opacity (mark-prefs.ts)
       depthWrite: false,
       side: THREE.DoubleSide,
     }),

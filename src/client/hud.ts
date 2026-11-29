@@ -16,6 +16,7 @@ import type { Charge, Pos, UnitState } from '../shared/battle/types.ts';
 import { spotAim } from './act-marks.ts';
 import { type Expression, frameOf } from './battle-face.ts';
 import type { Screen } from './command.ts';
+import { enemyHand, handControl } from './enemy-hand.ts';
 import { forecast } from './forecast.ts';
 import { type Pieces3d, pieces3d } from './hud-3d-pieces.ts';
 import { helpText, renderBack, renderCommands, undoShown } from './hud-menus.ts';
@@ -176,7 +177,9 @@ export class BattleHud {
   render(v: HudView) {
     this.view = v;
     const b = v.battle;
-    const heroTurn = !b.over && controlOf(SCENARIOS[b.state.scenario], b.actor.team) === 'player';
+    const heroTurn =
+      !b.over &&
+      handControl(controlOf(SCENARIOS[b.state.scenario], b.actor.team), b.actor.team, enemyHand()) === 'player';
     const open = heroTurn && !v.busy;
     const menu = menuUp(open, v); // the menu and its Back wait while the map is looked at
     this.root.classList.toggle('menu-shut', open && !menu);

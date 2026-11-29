@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { shotAt } from '../../shared/battle/shot.ts';
 import type { ChargeLine, Counters, Square } from '../charge-lines.ts';
+import { marksOpacity } from '../mark-prefs.ts';
 import { unitHeight } from '../markers.ts';
 import { type Lit, litPaint, litStyle, rod } from './mark-kit.ts';
 import { sharp } from './pixel-pass.ts';
@@ -37,9 +38,10 @@ export class ChargeLines {
 
   // drawn over everything, flat or lit
   private paint(color: string, opacity = 1): THREE.Material {
+    const fade = opacity * marksOpacity(); // Options › Marks opacity (mark-prefs.ts)
     return this.style
       ? litPaint(this.style, color, { opacity, depthTest: false })
-      : new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthTest: false });
+      : new THREE.MeshBasicMaterial({ color, transparent: fade < 1, opacity: fade, depthTest: false });
   }
 
   // a change of style (BattleScene.restyle): these lines leave and a new ChargeLines draws in the style of now

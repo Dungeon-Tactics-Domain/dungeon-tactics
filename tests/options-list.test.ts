@@ -16,6 +16,12 @@ const group = (o: Parameters<typeof settings>[0], title: string) => settings(o).
 describe('Options rows', () => {
   it('Marks lead Display, Back to title closes Game', () => {
     expect(names(group({ relayout() {}, battle }, 'Imagem'))[0]).toBe('Marcações');
+    // Nov 29, Fernando: FFT's look, the previews and the marks' strength right under the style
+    expect(names(group({ relayout() {}, battle }, 'Imagem')).slice(1, 4)).toEqual([
+      'Prévia de movimento',
+      'Prévia de habilidade',
+      'Opacidade das marcações',
+    ]);
     expect(names(group({ relayout() {}, battle }, 'Jogo')).at(-1)).toBe('Voltar ao título');
   });
   // Nov 25, Fernando: "as opcoes do menu de opcoes do esc devem ser opcoes normais de jogo"; the debug panel holds them

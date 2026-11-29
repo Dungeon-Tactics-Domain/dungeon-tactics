@@ -190,6 +190,8 @@ parseGrid and withRamps (grid.ts).
 - `src/client/hud-queue.ts` — the HTML turn list under the 3D one: its title and a row per turn of the queue projection.
 - `src/client/hud-menus.ts` — the command menu beside the acting unit and the help line text.
 - `src/client/mark-style.ts` — how the board's marks are drawn: simples, luz, pedra or neon (dt:marks, ?marks=), and the listener the open battle redraws on.
+- `src/client/mark-prefs.ts` — the marks' own Options: Movement and Ability preview (dt:move-preview, dt:skill-preview, off by default) and Marks opacity (dt:marks-opacity, 50% by default); gateMarks, what each preview keeps of the turn's marks (pure, tested).
+- `src/client/enemy-hand.ts` — Debug › Enemies in my hand (dt:enemy-hand): the enemy side's turns played by hand; handControl (pure, tested).
 - `src/client/looks3d.ts` — the one place the client hands its windows to the 3D screens (`looks3d`): each screen fills its slot when built and empties it on dispose (`fill`); also the effects' types (`Effects`, `NumberMark`).
 - `src/client/layout-mode.ts` — interface layout choice, edges or frame (dt:layout, ?layout=), set as data-layout on the page and told to who listens (onLayout: the 3D layer).
 - `src/client/ui-pieces.ts` — the interface's pieces by name (PIECE_NAMES): what each screen registers on the 3D layer as, and which are hidden now (hidePieces, the sandbox's `hide`); pure.

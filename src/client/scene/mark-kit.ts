@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { posKey } from '../../shared/battle/grid.ts';
 import type { Pos } from '../../shared/battle/types.ts';
+import { marksOpacity } from '../mark-prefs.ts';
 import { getMarkStyle, type MarkStyle } from '../mark-style.ts';
 import type { MarkPattern } from './mark-looks.ts';
 import { cliff, grain, plate, sky, stone } from './mark-textures.ts';
@@ -200,6 +201,7 @@ export interface PaintOptions {
   opacity?: number;
   depthTest?: boolean; // false: drawn over everything (charge lines, shot preview), like the flat ones
   pattern?: MarkPattern; // the plate's drawing
+  keep?: boolean; // full strength whatever Options › Marks opacity says (the cursor)
 }
 
 const STONE = '#8f887c';
@@ -208,10 +210,11 @@ const STONE = '#8f887c';
 // the solid parts write depth so a thick piece hides its own far side
 export function litPaint(style: Lit, color: string, o: PaintOptions = {}): THREE.Material {
   const part = o.part ?? 'trim',
-    over = o.depthTest === false;
+    over = o.depthTest === false,
+    fade = (o.opacity ?? 1) * (o.keep ? 1 : marksOpacity()); // Options › Marks opacity (mark-prefs.ts)
   const base = {
     transparent: true,
-    opacity: o.opacity ?? 1,
+    opacity: fade,
     depthTest: !over,
     depthWrite: !over && part !== 'plate' && part !== 'halo',
   };
@@ -220,7 +223,7 @@ export function litPaint(style: Lit, color: string, o: PaintOptions = {}): THREE
       ...base,
       color,
       map,
-      opacity: opacity * (o.opacity ?? 1),
+      opacity: opacity * fade,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -235,7 +238,7 @@ export function litPaint(style: Lit, color: string, o: PaintOptions = {}): THREE
     Object.assign(m, { map: t.map, normalMap: t.relief, roughness: 0.16, envMapIntensity: 0.5 });
     m.normalScale.setScalar(0.8);
     m.emissiveIntensity = style === 'luz' ? 0.32 : 0.16;
-    m.opacity = (style === 'luz' ? 0.58 : 0.45) * (o.opacity ?? 1);
+    m.opacity = (style === 'luz' ? 0.58 : 0.45) * fade;
     if (style === 'luz') m.color.multiplyScalar(0.6); // deep glass under a bright rim
   } else if (style === 'luz') {
     Object.assign(m, { roughness: 0.22, envMapIntensity: 0.9, normalMap: grain(), emissiveIntensity: 0.7 });

@@ -27,6 +27,8 @@ export const getMarkStyle = (): MarkStyle => style;
 export function onMarkStyle(redraw: (() => void) | null) {
   heard = redraw;
 }
+// the marks' other Options (mark-prefs.ts: previews and opacity) redraw the same way
+export const redrawMarks = () => heard?.();
 // for this page only (a sandbox spec)
 export function showMarkStyle(s: MarkStyle) {
   style = s;

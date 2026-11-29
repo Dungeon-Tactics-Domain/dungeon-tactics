@@ -14,6 +14,7 @@ import type { Ambience } from './ambience.ts';
 import { type ChargeLine, type Counters, chargeLines } from './charge-lines.ts';
 import { el } from './icons.ts';
 import { chargeDanger, type Highlights } from './interaction.ts';
+import { previews } from './mark-prefs.ts';
 import { no3d } from './no3d.ts';
 import { onPixelFx, pixelFx } from './pixel-fx.ts';
 import { Board } from './scene/board.ts';
@@ -195,9 +196,9 @@ export class BattleScene {
 
   // Puts each unit where the state says (creates whoever is missing, lays whoever died as a body, or with `bury` false takes it away: the battle builder). Called on open, after each animation and on undo.
   sync(state: BattleState, bury = true) {
-    const hot = chargeDanger(this.space.grid, state);
-    this.marks.showDanger(hot);
-    this.setChargeLines(chargeLines(this.space.grid, state));
+    const kept = previews().skill; // a charge's kept line and danger tiles are the ability preview (mark-prefs.ts)
+    this.marks.showDanger(kept ? chargeDanger(this.space.grid, state) : new Map());
+    this.setChargeLines(kept ? chargeLines(this.space.grid, state) : null);
     this.units.sync(state, bury);
   }
 

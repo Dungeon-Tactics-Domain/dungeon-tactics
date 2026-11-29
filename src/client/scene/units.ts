@@ -49,7 +49,8 @@ export class Units {
   private quaking = { amp: 0, ms: 1, until: 0 }; // camera shake: strength in world units, fading until `until`
   slowUntil = 0; // death slow motion: the battle clock runs at WEIGHT.slow until here
   private readonly numbers: FloatNumbers; // floating numbers, kept on their chest
-  private markers = true; // team ring, facing arrow and health bar; the town has none (hideMarkers)
+  private markers = true; // turn ring, facing arrow and health bar; the town has none (hideMarkers)
+  private now: string | null = null; // whose turn it is: only that unit shows its ring (showGround)
   private order: { rank: Map<string, number>; now: string | null } | null = null; // the turn-order numbers (setOrder)
   private cover = -1; // the turn list's right edge across the screen, -1 to 1: a number under it changes side (sideOrder)
   private readonly camera: THREE.OrthographicCamera;
@@ -79,7 +80,14 @@ export class Units {
   setOrder(rank: Map<string, number> | null, now: string | null, cover = this.cover) {
     this.order = rank && { rank, now };
     this.cover = cover;
+    this.now = now;
     for (const [id, v] of this.views) setOrder(v, rank?.get(id), id === now);
+    this.showGround();
+  }
+  // the ring and the facing arrow lie only under the unit whose turn it is (Fernando, Nov 29: FFT's look, nothing
+  // under the others but their bars); none in the town or behind the title
+  private showGround() {
+    for (const [id, v] of this.views) v.ground.visible = this.markers && id === this.now;
   }
 
   // a change of mark style: every ring and arrow is drawn again
@@ -255,6 +263,7 @@ export class Units {
       }
     }
     if (this.order) this.setOrder(this.order.rank, this.order.now);
+    else this.showGround();
   }
 
   // start of the turn: the unit hops (rises and stretches a little), so the eye finds whoever is playing
@@ -284,8 +293,8 @@ export class Units {
   // `hide` false brings them back: the battle behind the title hides them only while the title shows (main.ts)
   hideMarkers(hide = true) {
     this.markers = !hide;
+    this.showGround();
     for (const v of this.views.values()) {
-      v.ground.visible = !hide;
       const bar = v.holder.getObjectByName('bar'); // the fallen have none left
       if (bar) bar.visible = !hide;
     }

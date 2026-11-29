@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { inBounds, posKey, tileAt } from '../../shared/battle/grid.ts';
 import type { Pos, Shot } from '../../shared/battle/types.ts';
 import type { Highlights } from '../interaction.ts';
+import { marksOpacity } from '../mark-prefs.ts';
 import { MARKER } from '../markers.ts';
 import { reducedMotion } from '../motion.ts';
 import {
@@ -59,6 +60,7 @@ export class Marks {
     const grid = space.grid;
     const markGeo = this.markGeo;
     const style = this.style;
+    const fade = marksOpacity(); // Options › Marks opacity (mark-prefs.ts); the cursor keeps its full strength
     this.ground = groundOf(scene, space);
     scene.add(this.root);
     this.root.matrixAutoUpdate = false; // it never moves: a moving parent would work out every tile mark's matrix again
@@ -82,7 +84,12 @@ export class Marks {
         ? dressTile(new THREE.Mesh(NONE, this.matsOf('danger', DANGER[0], 'solid', 0.75)))
         : new THREE.Mesh(
             markGeo,
-            new THREE.MeshBasicMaterial({ color: DANGER[0], transparent: true, opacity: DANGER[1], depthWrite: false }),
+            new THREE.MeshBasicMaterial({
+              color: DANGER[0],
+              transparent: true,
+              opacity: DANGER[1] * fade,
+              depthWrite: false,
+            }),
           );
       danger.visible = false;
       this.root.add(danger);
@@ -94,7 +101,7 @@ export class Marks {
           : new THREE.MeshBasicMaterial({
               color: MARK.path[0],
               transparent: true,
-              opacity: MARK.path[1],
+              opacity: MARK.path[1] * fade,
               depthWrite: false,
             }),
       );
@@ -106,7 +113,7 @@ export class Marks {
     }
     // transparent only to enter the transparent queue, after the water (renderOrder -1): without it the water tinted the frame
     const frame = style
-      ? piece(style, [{ pts: square(0.38), closed: true }], 0.07, CURSOR.frame)
+      ? piece(style, [{ pts: square(0.38), closed: true }], 0.07, CURSOR.frame, { keep: true })
       : new THREE.Mesh(
           new THREE.RingGeometry(0.44, 0.64, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2),
           new THREE.MeshBasicMaterial({
@@ -121,7 +128,7 @@ export class Marks {
     const arrow = new THREE.Mesh(
       new THREE.ConeGeometry(0.16, 0.3, 4).rotateX(Math.PI),
       style
-        ? litPaint(style, CURSOR.arrow, { depthTest: false })
+        ? litPaint(style, CURSOR.arrow, { depthTest: false, keep: true })
         : new THREE.MeshBasicMaterial({ color: CURSOR.arrow, depthTest: false }),
     );
     arrow.name = 'arrow';
@@ -358,9 +365,9 @@ export class Marks {
         continue;
       }
       const mat = m.material as THREE.MeshBasicMaterial;
-      m.userData.base = MARK[kind][1]; // starting opacity of the pulse (frame)
+      m.userData.base = MARK[kind][1] * marksOpacity(); // starting opacity of the pulse (frame), Options' share of it
       mat.color.set(MARK[kind][0]);
-      mat.opacity = MARK[kind][1];
+      mat.opacity = m.userData.base;
       mat.map = markTexture(pattern);
     }
     // a token's path runs through the middle of its square, not over its corner cell

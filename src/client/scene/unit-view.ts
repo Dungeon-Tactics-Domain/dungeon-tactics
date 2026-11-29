@@ -1,4 +1,4 @@
-// One unit's drawing: its model with its own copies of the materials, the team ring, facing arrow and health bar with
+// One unit's drawing: its model with its own copies of the materials, the turn's ring, facing arrow and health bar with
 // the turn-order number beside it, the animation clips, the flash and glow of its materials and the bar's drain.
 import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -7,11 +7,13 @@ import type { Team, UnitState } from '../../shared/battle/types.ts';
 import { baseDef, UNIT_DEFS } from '../../shared/battle/units.ts';
 import { bodies, sexOf } from '../bodies.ts';
 import { WEIGHT } from '../hit-weight.ts';
+import { marksOpacity } from '../mark-prefs.ts';
 import { barYOf, MARKER, unitHeight } from '../markers.ts';
 import { prepare } from '../three-util.ts';
 import type { Board } from './board.ts';
 import { shapeWoman } from './body-shape.ts';
 import { circle, litPaint, litStyle, piece, square } from './mark-kit.ts';
+import { MARK } from './mark-looks.ts';
 import { SHARP_LAYER } from './pixel-pass.ts';
 import type { Timeline } from './timeline.ts';
 
@@ -190,8 +192,8 @@ function groundMarks(team: Team, def: string, facing: boolean): THREE.Object3D[]
     arrow.scale.y = 0.3;
     out.push(arrow);
   }
-  // team-colored ring on the ground: the side reads even when the model looks alike. Lit, the shape tells the side too
-  // (colour is never the only signal): the heroes' ring is whole, the enemies' is broken in four
+  // the ring on the ground, only under the unit whose turn it is (Units.showGround), in the acting tile's gold (Fernando,
+  // Nov 29: FFT's look, the bars tell the sides). Lit, the shape still tells the side: the heroes' whole, the enemies' in four
   // a long body (the snake, Nov 20) gets a rectangle over all its cells, from the head's cell back over the tail; a wide
   // one (the bat, Nov 29) across them, centred like the holder (squareAt)
   const long = UNIT_DEFS[def].halfLength ?? 1,
@@ -210,13 +212,18 @@ function groundMarks(team: Team, def: string, facing: boolean): THREE.Object3D[]
               closed: false,
             })),
         0.05,
-        TEAM_COLOR[team],
+        MARK.actor[0],
       )
     : new THREE.Mesh(
         shaped
           ? new THREE.RingGeometry(0.48, 0.62, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2).scale(1 + 2 * w, 1, long)
           : new THREE.RingGeometry(0.34, 0.44, 24).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: TEAM_COLOR[team], depthWrite: false, transparent: true, opacity: 0.9 }),
+        new THREE.MeshBasicMaterial({
+          color: MARK.actor[0],
+          depthWrite: false,
+          transparent: true,
+          opacity: 0.9 * marksOpacity(),
+        }),
       );
   ring.position.set(0, 0.04, long > 1 && !style ? -(long - 1) / 2 : 0);
   ring.scale.setScalar(UNIT_DEFS[def].size ?? 1); // big unit: the ring surrounds the whole square

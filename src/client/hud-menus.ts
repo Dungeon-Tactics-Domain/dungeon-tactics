@@ -5,6 +5,7 @@ import { screenAction } from './act-marks.ts';
 import { commandName, itemDetail, itemName } from './battle-text.ts';
 import { chargeFromText, counterFromText } from './charge-lines.ts';
 import { type Command, cancelStep, commandEnabled, commandIndex, menuRows, type Screen, swimming } from './command.ts';
+import { enemyHand } from './enemy-hand.ts';
 import type { HudActions, HudView } from './hud.ts';
 import { hint, KEYS } from './hud-pieces.ts';
 import { abilityName, t, unitName } from './i18n.ts';
@@ -53,10 +54,13 @@ export function helpText(v: HudView, heroTurn: boolean, touch = !KEYS): string {
     return touch
       ? t('Menu: toque no herói ou na ficha.', 'Menu: tap the hero or the sheet.')
       : t('Menu: confirme ou clique no herói.', 'Menu: confirm or click the hero.');
+  const name = unitName(b.actor.def);
   if (s.k === 'menu')
     return swimming(b)
       ? say('Água funda: só andar ou esperar.', 'Deep water: only move or wait.')
-      : say(`${unitName(b.actor.def)}: o que fazer?`, `${unitName(b.actor.def)}: what now?`);
+      : b.actor.team === 'enemy' && enemyHand() // Debug › Enemies in my hand (enemy-hand.ts)
+        ? say(`Inimigo na sua mão: ${name}`, `Enemy in your hand: ${name}`)
+        : say(`${name}: o que fazer?`, `${name}: what now?`);
   if (s.k === 'aim')
     return touch
       ? t('Área: toque onde mirar; de novo, segue.', 'Area: tap where to aim; again to go on.')

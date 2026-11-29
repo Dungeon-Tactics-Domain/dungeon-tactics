@@ -10,6 +10,7 @@ import type { Team } from '../../shared/battle/types.ts';
 import { openBattleBuilder } from '../battleedit/play.ts';
 import { startScreen } from '../command.ts';
 import { giveTurn } from '../dev/sandbox-play.ts';
+import { enemyHand, setEnemyHand } from '../enemy-hand.ts';
 import { fpsOn } from '../fps.ts';
 import { t, unitName } from '../i18n.ts';
 import { el } from '../icons.ts';
@@ -65,6 +66,12 @@ async function settle(g: Game) {
   if (!g.heroTurn) return g.runEnemies();
   if (b.state.turn.actor !== actor) g.turn.cursorToActor();
   g.update(freshUi(b));
+}
+
+// Enemies in my hand switched off on an enemy turn waiting for its menu: the AI plays it now. Switched on, the enemies'
+// loop (turn-loop.ts) reads Game.heroTurn before each turn and stops on the next enemy one with its menu
+function handOver(g: Game) {
+  if (!g.busy && !g.battle.over && !g.heroTurn) return g.runEnemies();
 }
 
 // a command that changes the battle: only on the hero's turn with nothing playing, as Restart; a row says why it waits.
@@ -170,6 +177,25 @@ function groups(g: Game): OptionsGroup[] {
             return !!u && !giveTurn(b, u.id);
           },
         ),
+        {
+          ...pick(
+            t('Inimigos na minha mão', 'Enemies in my hand'),
+            t(
+              'Os turnos do lado inimigo abrem o mesmo menu dos heróis e você joga por eles, no lugar da IA. Fica salvo neste navegador.',
+              'The enemy side’s turns open the same menu as the heroes’ and you play them, in place of the AI. Kept in this browser.',
+            ),
+            [
+              [false, t('Desligado', 'Off')],
+              [true, t('Ligado', 'On')],
+            ],
+            enemyHand,
+            (on) => {
+              setEnemyHand(on);
+              void handOver(g);
+            },
+          ),
+          on: enemyHand,
+        } satisfies Option,
         command(
           g,
           t('Vencer a batalha', 'Win the battle'),

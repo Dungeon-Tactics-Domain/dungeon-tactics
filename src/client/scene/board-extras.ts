@@ -6,6 +6,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { FACING, inBounds, posKey, type Tile, tileAt } from '../../shared/battle/grid.ts';
 import type { Pos } from '../../shared/battle/types.ts';
 import { corpseModel } from '../corpse-squares.ts';
+import { marksOpacity } from '../mark-prefs.ts';
 import { unitHeight } from '../markers.ts';
 import { boxOf as pieceBox, variant } from '../painted.ts';
 import { LITTER } from '../props.ts';
@@ -155,7 +156,7 @@ export function buildBorder(board: Board, levels: Map<string, WaterLevel>, last?
   side(col(0), (p, k) => [X(0) + 0.01, Z(p.y + k)]);
   side(col(W - 1), (p, k) => [X(W) - 0.01, Z(p.y + k)]);
   // an edit away from the edge leaves it as it was: building the lit dashes again was a fifth of a 24x24 redraw
-  const key = [style ?? 'flat', ...pts, ...strips.flatMap((s) => s.pts)]
+  const key = [style ?? 'flat', marksOpacity(), ...pts, ...strips.flatMap((s) => s.pts)]
     .map((v) => (v instanceof THREE.Vector3 ? v.toArray() : v))
     .join();
   if (last?.userData.key === key) {
@@ -179,7 +180,7 @@ export function buildBorder(board: Board, levels: Map<string, WaterLevel>, last?
       dashSize: 0.14,
       gapSize: 0.11,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.45 * marksOpacity(), // Options › Marks opacity (mark-prefs.ts)
       depthWrite: false,
     }),
   );
