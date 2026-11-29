@@ -64,4 +64,10 @@ export const BESTIARY: BestiaryMonster[] = [
       v('bat', 'hi3d_rig', ['Hi3D rig novo', 'Hi3D new rig']),
     ],
   },
+  {
+    // 3.0 x 2.6 x 3.0 m at rest, a 2x2 tile body; grab, slam and roar reach past it
+    id: 'bone_boss',
+    name: ['Boss de ossos', 'Bone boss'],
+    versions: [v('bone_boss', 'tripo', TRIPO), v('bone_boss', 'repainted', REPAINTED)],
+  },
 ];
