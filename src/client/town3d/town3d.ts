@@ -10,6 +10,7 @@ import { dialog } from '../dialog.ts';
 import { KEYS } from '../hud-pieces.ts';
 import { el } from '../icons.ts';
 import { alpha, clamp01, Icon, move } from '../menu3d/column.ts';
+import type { PieceName } from '../ui-pieces.ts';
 import type { Ui3dLayer, Ui3dScreen } from '../ui3d/layer.ts';
 import { land, spring } from '../ui3d/spring.ts';
 import { type Box, type Dir, type Hit, type Page, step } from './page.ts';
@@ -24,6 +25,8 @@ export interface WindowOpts {
   focus?(id: string): void; // the cursor landed on a button
   key?(e: KeyboardEvent): void; // a key the window did not take (left and right turn the Party's pages)
   byPlace?: boolean; // an arrow `key` left (the pad's come as arrows: dialog.ts) goes to the button seen that way
+  shoulder?(dir: 1 | -1): void; // the pad's LB and RB (dialog.ts)
+  pad?(a: 'status' | 'info'): void; // the pad's X and Y (dialog.ts)
 }
 export interface Window3d {
   // draws the page; `focus`: the button the cursor goes to ('' the page's own start), where it is when absent
@@ -55,7 +58,10 @@ export class Town3d implements Ui3dScreen {
   private shape = ''; // which buttons the host holds
   private focus = '';
 
-  constructor(private readonly layer: Ui3dLayer) {
+  constructor(
+    readonly layer: Ui3dLayer,
+    name: PieceName = 'town',
+  ) {
     this.draw = new PageDraw(layer, this.flat, this.list);
     this.flat.add(this.list);
     this.glove.model.rotation.set(0.2, -0.3, 0);
@@ -82,7 +88,7 @@ export class Town3d implements Ui3dScreen {
     });
     this.hits.addEventListener('keydown', (e) => this.key(e));
     this.scroller.addEventListener('scroll', () => this.layer.wake());
-    layer.add(this, 'town');
+    layer.add(this, name);
   }
 
   // A window over the town: closes the one before it, without its onBack
@@ -91,6 +97,8 @@ export class Town3d implements Ui3dScreen {
     this.opts = opts;
     this.host.className = opts.byPlace ? 'place-walk' : 'camp-list';
     const win = (this.win = dialog('town3d', opts.name, [this.host], { onBack: opts.onBack, leave: opts.leave }));
+    win.overlay.addEventListener('shoulder', (e) => opts.shoulder?.((e as CustomEvent<1 | -1>).detail));
+    win.overlay.addEventListener('padkey', (e) => opts.pad?.((e as CustomEvent<'status' | 'info'>).detail));
     land(this.open, 0);
     this.open.to = 1;
     return {

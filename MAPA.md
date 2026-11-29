@@ -142,6 +142,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/gambit-edit.ts` — the gambit editor's line operations and the names of conditions, stances and actions; pure.
 - `src/client/gambit-state.ts` — the 3D gambit screen's state: cursor, lists, a line in hand and the questions, and what each input changes; pure.
 - `src/client/gambit-help.ts` — the 3D gambit screen's words: conditions, actions, costs, why a line cannot be paid and the help line; pure.
+- `src/client/gambit-party.ts` — the 3D gambit screen's party: carousel order, the switch of all and its count, which line a turn of the history opens; pure.
 - `src/client/gambit-glyphs.ts` — the 3D gambit screen's 12x12 pictures and which one stands for each condition, stance and action; pure.
 - `src/client/act-flow.ts` — "Agir primeiro" flow, pure: the target list, the actions on a target (off ones with the reason, items included), the best tile to act from, and walking then acting (behind `dt:act-first`).
 - `src/client/act-marks.ts` — what the map marks on the Agir primeiro screens: the listed targets, the tiles an action works from, the picked tile's walk and forecast.
@@ -230,9 +231,9 @@ parseGrid and withRamps (grid.ts).
 - `src/client/result3d/result-layout.ts` — where the 3D result sits (band, plates, rows, buttons) in either layout; pure.
 - `src/client/town3d/town3d.ts` — Town3d: the town's windows in 3D, one screen that draws the page it is handed over its own unseen buttons.
 - `src/client/town3d/page-draw.ts` — PageDraw: a town page's items and button plates as meshes of the 3D layer, and their colours.
-- `src/client/town3d/gambit3d.ts` — gambitWindow(): the 3D gambit screen at work, feeding its state the keys, pad, pointer and back button and drawing it again.
-- `src/client/town3d/gambit-view.ts` — the 3D gambit screen's page (help line, hero, the sheet of twelve lines) and where an arrow takes its cursor; pure.
-- `src/client/town3d/gambit-side.ts` — the gambit page's side panel: the line explained, the open list, the moves of a line in hand and the questions; pure.
+- `src/client/town3d/gambit3d.ts` — gambitWindow(): the 3D gambit screen at work (hero carousel, history, keys, pad, pointer, back button); Gambit3d, the same screen on a battle's layer.
+- `src/client/town3d/gambit-view.ts` — the 3D gambit screen's page (help line, party faces and the switch of all, hero, the sheet of twelve lines) and where an arrow takes its cursor; pure.
+- `src/client/town3d/gambit-side.ts` — the gambit page's side panel: the line explained, the open list, the moves of a line in hand, the questions and the history of auto turns; pure.
 - `src/client/town3d/gambit-pieces.ts` — the gambit page's small pieces: framed cells, buttons, switch, condition and action pictures, cost chip; pure.
 - `src/client/town3d/gambit-layout.ts` — where the 3D gambit screen puts its parts, in reference px; pure numbers.
 - `src/client/town3d/screens.ts` — mountTown3d(): the 3D Shop, Tavern and Party at work (read the saved game, show the page, run the pressed button through the same rules, save).
@@ -326,8 +327,8 @@ parseGrid and withRamps (grid.ts).
 
 - `src/client/game/boot.ts` — reads the URL and picks the battle to open (expedition room, crawl room, developer, map, standalone).
 - `src/client/game/turn-loop.ts` — the turns nobody plays by hand (enemy and Auto heroes), one at a time, until the player's turn or the end.
-- `src/client/game/auto-panel.ts` — the battle's Auto window: the heroes with their switch; the battle waits for it.
-- `src/client/game/gambit-ui.ts` — the gambit windows: heroes with their switch, a member's two lists, line and stance editor.
+- `src/client/game/auto-panel.ts` — the battle's Auto button: the 3D gambit screen with the heroes in the fight (the heroes window on touch); the battle waits for it.
+- `src/client/game/gambit-ui.ts` — the gambit screen's openers for the map and the town, and the sheet windows kept for touch: heroes with their switch, a member's two lists, line and stance editor.
 - `src/client/game/title.ts` — title screen (the name over the art, a small command window) and its windows (new game, continue, battle, how to play, credits, developer).
 - `src/client/game/town.ts` — the walkable town: drawn by the battle scene, walked by the first deployed hero, talking and doors on the action button.
 - `src/client/game/town-folk.ts` — the townsfolk: who strolls, who is being talked to, the rumour each tells next.

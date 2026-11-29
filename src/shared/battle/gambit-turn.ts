@@ -27,6 +27,8 @@ export interface GambitTurn {
   done: GambitAct[];
   // the "hand back" line that was true: the turn stays open, the player's
   handed: { slot: ActionKind; line: number } | null;
+  // how many of `events` are the unit's own: the turn's end then fires the charges due and starts the next unit's turn
+  own?: number;
 }
 
 const W = AI_WEIGHTS;
@@ -238,6 +240,7 @@ export function playGambitTurn(battle: Battle, gambit: Gambit, ctx: GambitContex
     }
   }
   faceFoe(battle);
+  out.own = out.events.length;
   out.events.push(...battle.endTurn());
   return out;
 }

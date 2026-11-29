@@ -1,11 +1,12 @@
 // The side panel of the 3D gambit screen (gambit-view.ts): the line under the cursor explained, the open list, the moves
-// of a line in hand or the question before erasing and restoring. Pure.
-import { type Condition, type GambitLine, YIELD } from '../../content/gambits.ts';
+// of a line in hand, the question before erasing and restoring, or this battle's auto turns. Pure.
+import { type Condition, type GambitLine, MAIN_LINES, YIELD } from '../../content/gambits.ts';
 import { CONSUMABLE_IDS } from '../../shared/battle/bag.ts';
 import { sideOf } from '../../shared/battle/gambit-conditions.ts';
+import type { AutoEntry } from '../auto-turn.ts';
 import { itemDetail } from '../battle-text.ts';
 import { actName, conditionName, listName } from '../gambit-edit.ts';
-import { actFacts, actHelp, type GambitView, helpLine, lineWhy, lockLine } from '../gambit-help.ts';
+import { actFacts, actHelp, entryLine, type GambitView, helpLine, lineWhy, lockLine } from '../gambit-help.ts';
 import { COND_TABS, entries, type GambitList, type GambitScreen, lineAt, locked, slotOf } from '../gambit-state.ts';
 import { t } from '../i18n.ts';
 import { GB, IN, sideButton } from './gambit-layout.ts';
@@ -105,10 +106,7 @@ function listPanel(d: GambitView, s: GambitScreen, list: GambitList): Parts {
   });
   return join(
     only([title(heading)]),
-    button('close', { x: GB.side.x + GB.side.w - 68, y: 104, w: 48, h: 48 }, '×', {
-      focus: s.at === 'close',
-      name: t('Fechar a lista', 'Close the list'),
-    }),
+    closeButton(s, t('Fechar a lista', 'Close the list')),
     ...tabs.map((label, i) => {
       const id = `tab${i}`,
         shut = locked(list, i);
@@ -156,10 +154,46 @@ function askPanel(s: GambitScreen, d: GambitView): Parts {
   );
 }
 
-function body(d: GambitView, s: GambitScreen): Parts {
+const closeButton = (s: GambitScreen, name: string) =>
+  button('close', { x: GB.side.x + GB.side.w - 68, y: 104, w: 48, h: 48 }, '×', { focus: s.at === 'close', name });
+
+// the newest turn first: its number, who played it, the first line's action and that line's place on the sheet
+function histPanel(s: GambitScreen, history: readonly AutoEntry[]): Parts {
+  const rows = history.map((e, i): Parts => {
+    // the action over its line, each at the 16px floor on the smallest page: side by side the longest action shrank
+    const box = { x: IN.x, y: 170 + i * 70, w: IN.w, h: 66 },
+      cy = box.y + box.h / 2,
+      id = `h${i}`,
+      l = e.lines[0],
+      row = l && (l.slot === 'main' ? l.line : MAIN_LINES + l.line);
+    return {
+      hits: [{ id, box, name: entryLine(e), on: 'paper' }],
+      items: [
+        ...framed(box, 'shade', s.at === id),
+        text(String(e.turn + 1), box.x + 26, cy, 20, 'soft', { align: 'c', max: 44 }),
+        { k: 'face', box: { x: box.x + 52, y: cy - 22, w: 44, h: 44 }, def: e.def },
+        ...(l ? [actPicture(l.act, box.x + 106, cy, 32)] : []),
+        text(l ? actName(l.act) : t('nada a fazer', 'nothing to do'), box.x + 146, l ? cy - 14 : cy, 20, 'ink', {
+          max: box.w - 146 - 12,
+        }),
+        ...(l ? [text(t(`linha ${row + 1}`, `line ${row + 1}`), box.x + 146, cy + 16, 18, 'soft', { max: 160 })] : []),
+      ],
+    };
+  });
+  const none = t('Nenhum turno automático nesta batalha ainda.', 'No auto turn in this battle yet.');
+  return join(
+    only([title(t('Histórico dos turnos', 'Turn history')), ...(history.length ? [] : [wrapped(none, 170, 110)])]),
+    closeButton(s, t('Fechar o histórico', 'Close the history')),
+    ...rows,
+  );
+}
+
+function body(d: GambitView, s: GambitScreen, history: readonly AutoEntry[]): Parts {
+  if (s.mode === 'hist') return histPanel(s, history);
   if (s.mode === 'list') return listPanel(d, s, s.list!);
   if (s.mode === 'lift') return liftPanel(s, d);
   return s.mode === 'confirm' ? askPanel(s, d) : linePanel(d, s);
 }
 
-export const sidePanel = (d: GambitView, s: GambitScreen) => join(only([{ k: 'paper', box: GB.side }]), body(d, s));
+export const sidePanel = (d: GambitView, s: GambitScreen, history: readonly AutoEntry[] = []) =>
+  join(only([{ k: 'paper', box: GB.side }]), body(d, s, history));

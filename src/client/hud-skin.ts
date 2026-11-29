@@ -20,7 +20,7 @@ export interface HudSkin {
   hints3d: (layer: Ui3dLayer) => Hints3d;
   tools3d: (layer: Ui3dLayer, tools: HTMLElement) => Tools3d; // the corner menu (window3d/)
   // the screens that take their window by themselves: the end of battle, Options, the title, its sheets, Status,
-  // the effects over the battle, the speech box and the notices
+  // the effects over the battle, the speech box, the notices and the gambit screen
   screens: ((layer: Ui3dLayer) => unknown)[];
 }
 
@@ -42,6 +42,7 @@ export async function loadSkin(from: object = {}): Promise<HudSkin> {
     { Effects3d },
     { Talk3d },
     { Note3d },
+    { Gambit3d },
     { Ui3dLayer },
   ] = await Promise.all([
     import('./menu3d/menu3d.ts'),
@@ -57,6 +58,7 @@ export async function loadSkin(from: object = {}): Promise<HudSkin> {
     import('./hints3d/effects3d.ts'),
     import('./window3d/talk3d.ts'),
     import('./window3d/note3d.ts'),
+    import('./town3d/gambit3d.ts'),
     import('./ui3d/layer.ts'),
   ]);
   return {
@@ -77,7 +79,7 @@ export async function loadSkin(from: object = {}): Promise<HudSkin> {
     bar3d: (layer, active) => new Bar3d(layer, active),
     hints3d: (layer) => new Hints3d(layer, { banner: true, height: true, hints: true }),
     tools3d: (layer, tools) => new Tools3d(layer, tools),
-    screens: [Result3d, Options3d, Title3d, Sheet3d, Status3d, Effects3d, Talk3d, Note3d].map(
+    screens: [Result3d, Options3d, Title3d, Sheet3d, Status3d, Effects3d, Talk3d, Note3d, Gambit3d].map(
       (Screen) => (layer: Ui3dLayer) => new Screen(layer),
     ),
   };

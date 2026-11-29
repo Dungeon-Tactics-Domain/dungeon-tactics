@@ -1,5 +1,5 @@
 // The state of the 3D gambit screen: where the cursor is, what is open over the grid (a list, a line in hand, a
-// question) and what each input changes. Pure and tested (tests/gambit-state.test.ts): the window only draws it and
+// question, the history of the auto turns) and what each input changes. Pure and tested (tests/gambit-state.test.ts): the window only draws it and
 // feeds it. `used` false leaves the input to the window: the cursor walks, the button is pressed, Esc leaves.
 import {
   BONUS_LINES,
@@ -45,9 +45,14 @@ export const entries = (list: GambitList, kit: readonly string[]): string[] =>
 export const locked = (list: GambitList, tab: number) =>
   list.kind === 'act' && tab === 1 && slotOf(list.row) === 'main';
 
-export type GambitNotice = { k: 'empty' | 'landed'; row: number } | { k: 'locked' } | { k: 'edge'; slot: ActionKind };
+export type GambitNotice =
+  | { k: 'empty' | 'landed'; row: number }
+  | { k: 'locked' }
+  | { k: 'gone' }
+  | { k: 'none' }
+  | { k: 'edge'; slot: ActionKind };
 export interface GambitScreen {
-  mode: 'grid' | 'list' | 'lift' | 'confirm';
+  mode: 'grid' | 'list' | 'lift' | 'confirm' | 'hist';
   at: string; // the button under the cursor
   row: number; // the line the side panel explains
   list?: GambitList;
@@ -58,13 +63,17 @@ export interface GambitScreen {
 export type GambitInput =
   | { k: 'focus' | 'press'; id: string }
   | { k: 'arrow'; dir: WalkDir }
-  | { k: 'toggle' | 'erase' | 'back' };
+  | { k: 'toggle' | 'erase' | 'back' }
+  | { k: 'history'; n: number }; // the history opened or closed; `n` turns in it
 export interface GambitResult {
   screen: GambitScreen;
   used: boolean;
   gambit?: Gambit; // to save
   restore?: true; // back to the class preset
   auto?: true; // flip the Auto switch
+  all?: true; // flip the switch of the whole party
+  hero?: number; // show this hero of the carousel
+  jump?: number; // go to the line this turn of the history was played by
 }
 export const opened = (): GambitScreen => ({ mode: 'grid', at: cellId(0, 'cond'), row: 0 });
 
@@ -104,6 +113,9 @@ function gridPress(s: GambitScreen, id: string, g: Gambit, kit: readonly string[
     return to({ ...there, mode: 'lift', lift: { row, from: row, orig: g } });
   }
   if (id === 'auto') return to(there, { auto: true });
+  if (id === 'all') return to(there, { all: true });
+  const face = /^hero(\d+)$/.exec(id);
+  if (face) return to(there, { hero: Number(face[1]) });
   if (id === 'restore') return to({ ...there, mode: 'confirm', ask: 'restore', at: 'keep' });
   const stance = STANCES.find((x) => id === `st-${x}`);
   return stance ? to(there, { gambit: { ...g, stance } }) : pass(s);
@@ -197,6 +209,15 @@ function onConfirm(s: GambitScreen, input: GambitInput): GambitResult {
   return to(gridAt(s, cellId(from, 'num')), { gambit: removeLine(orig, slotOf(from), indexOf(from)) });
 }
 
+function onHist(s: GambitScreen, input: GambitInput, g: Gambit, kit: readonly string[]): GambitResult {
+  const closed = gridAt(s, 'hist');
+  if (input.k === 'back') return to(closed);
+  if (input.k !== 'press') return pass(s);
+  if (input.id === 'close') return to(closed);
+  const turn = /^h(\d+)$/.exec(input.id);
+  return turn ? to(s, { jump: Number(turn[1]) }) : gridPress(closed, input.id, g, kit);
+}
+
 export function run(s: GambitScreen, input: GambitInput, g: Gambit, kit: readonly string[]): GambitResult {
   if (input.k === 'focus') {
     if (input.id === s.at) return to(s);
@@ -204,6 +225,12 @@ export function run(s: GambitScreen, input: GambitInput, g: Gambit, kit: readonl
     return to({ ...s, at: input.id, row, notice: undefined });
   }
   const now = { ...s, notice: undefined };
+  if (input.k === 'history') {
+    if (s.mode === 'hist') return to(gridAt(now, 'hist'));
+    // only from the sheet: a list, a line in hand and a question are closed first
+    return s.mode === 'grid' ? to({ mode: 'hist', at: input.n ? 'h0' : 'close', row: s.row }) : pass(s);
+  }
+  if (s.mode === 'hist') return onHist(now, input, g, kit);
   if (s.mode === 'list') return onList(now, input, g, kit);
   if (s.mode === 'lift') return onLift(now, input, g);
   if (s.mode === 'confirm') return onConfirm(now, input);

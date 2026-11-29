@@ -19,17 +19,24 @@ turn. Nothing is copied from the original: the conditions, presets and rules are
 
 ## Where
 
-The same windows in three places: the town's Party screen (Gambit button on the Status page), the expedition map
-(Gambit command) and the battle's Auto button in the corner (also a row in Options). The battle and the map list the
-heroes with their switch and an Edit button; the town opens one member's editor. The battle waits while one of these
-windows is open. Outside an expedition (quick battle, developer battle) a hero uses its class preset, the switch lasts
-that battle only, and there is nothing to edit.
+The same screen in three places: the town's Party screen (Gambit button on the Status page), the expedition map
+(Gambit command) and the battle's Auto button in the corner (also a row in Options). The battle waits while it is open.
+Outside an expedition (quick battle, developer battle) a hero starts from its class preset, and the switch and any change
+to its lists last that battle only.
 
-In town on a PC the member's editor is a 3D screen (`town3d/gambit3d.ts`): the twelve lines on one sheet, the hero with
-life, mana and stamina on the left (full in town; the bag shown is the one a descent starts with), and on the right the
-line under the cursor explained, the list of conditions or actions, the moves of a picked line or the question before
-erasing and restoring. A line switches from its switch or with Space; pressing its number picks it up to move or erase
-(Del). A touch tablet and a page below the design scale keep the sheet editor, as the battle and the map do for now.
+On a PC it is a 3D screen (`town3d/gambit3d.ts`): the twelve lines on one sheet, the party's faces on top of the left
+column (each marked "auto" when on), the hero shown with life, mana and stamina, the switch "Todos no automático (N de
+M)", and on the right the line under the cursor explained, the list of conditions or actions, the moves of a picked
+line or the question before erasing and restoring. Its heroes: in battle the ones in the fight (it opens on the hero
+acting), on the map the party in the dungeon with its life, mana and bag as they are, in town the deployed party (the
+member opened from the bench joins at the end) with full pools and the bag a descent starts with. Q/E and LB/RB go to
+the hero before or after, round the party. A line switches from its switch, with Space or pad X; pressing its number
+picks it up to move or erase (Del). The History button, H or pad Y lists this battle's auto turns (kept in memory, the
+current battle only; outside a battle it is empty): opening one goes to its hero and the line that played it, or says
+the line changed or left the list since. Switched on for the hero acting now, Auto plays from its next turn.
+
+A touch device and a page below the design scale keep the sheet windows: the heroes with their switch and an Edit
+button in battle and on the map (`heroesWindow`), one member's editor in town.
 
 ## How a turn is played
 
@@ -58,7 +65,8 @@ true.
 - Browser: `src/client/gambits.ts` and `gambit-store.ts` (`dt:gambit`, part of the save slot), `auto-turn.ts` (who is on
   Auto, the line that says what a turn did), `gambit-edit.ts` (line operations and names), `game/turn-loop.ts`,
   `game/auto-panel.ts`, `game/gambit-ui.ts`.
-- 3D screen: `gambit-state.ts`, `gambit-help.ts`, `gambit-glyphs.ts` and `town3d/gambit*.ts`.
+- 3D screen: `gambit-state.ts`, `gambit-help.ts`, `gambit-party.ts` (carousel, all on Auto, history to line),
+  `gambit-glyphs.ts` and `town3d/gambit*.ts`.
 - The enemy AI is unchanged.
 
 ## Left out for now

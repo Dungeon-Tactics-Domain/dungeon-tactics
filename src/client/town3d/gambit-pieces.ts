@@ -57,12 +57,14 @@ export function chip(act: string, bag: Record<string, number>, right: number, cy
   ];
 }
 
-export function switchArt(x: number, cy: number, on: boolean): Item[] {
+// 'some': the switch of all with only part of the party on, the knob in the middle and half the track gold
+export function switchArt(x: number, cy: number, on: boolean | 'some'): Item[] {
   const track = { x, y: cy - 14, w: 52, h: 28 },
-    knob = { x: x + (on ? 28 : 4), y: cy - 10, w: 20, h: 20 };
+    knob = { x: x + (on === 'some' ? 16 : on ? 28 : 4), y: cy - 10, w: 20, h: 20 };
   return [
     fill(track, 'edge'),
-    fill(grow(track, -2), on ? 'stat' : 'band'),
+    fill(grow(track, -2), on === true ? 'stat' : 'band'),
+    ...(on === 'some' ? [fill({ ...grow(track, -2), w: 24 }, 'stat')] : []),
     fill(knob, 'edge'),
     fill(grow(knob, -2), 'lit'),
   ];

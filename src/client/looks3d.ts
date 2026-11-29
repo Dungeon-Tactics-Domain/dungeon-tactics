@@ -1,6 +1,8 @@
 // The 3D screens the rest of the client hands its windows to (Fernando, Nov 18: the interface is only 3D). Each screen
 // fills its place as it is built (hud-skin.ts, town3d/screens.ts; both before anything opens, ready-gate.ts) and empties
 // it on dispose while it is still its own. Only types from the 3D side, so the game online never fetches it unasked.
+
+import type { GambitOpen } from './gambit-help.ts';
 import type { Board } from './game/end-screens.ts';
 import type { MapView } from './game/expedition-map.ts';
 import type { OptionsBoard } from './game/options.ts';
@@ -34,6 +36,8 @@ export interface Looks3d {
   talk: (overlay: HTMLElement) => void; // over the speech box (window3d/talk3d.ts)
   note: (n: Note) => void; // window3d/note3d.ts
   map: (v: MapView) => void; // over the expedition map's window (town3d/map3d.ts)
+  // the 3D gambit screen (town3d/gambit3d.ts); false when this page keeps the sheet editor (touch, a small page)
+  gambit: (o: GambitOpen) => boolean;
   effects: Effects;
   // the town's windows (town3d/screens.ts) and its street's: the menu, the gate's quest, a place still to come
   party: (back?: () => void, view?: PartyView) => void;

@@ -182,6 +182,8 @@ export function padDialog(a: KeyAction): boolean {
   else if (a.k === 'confirm') (document.activeElement as HTMLElement | null)?.click();
   // the shoulders turn a window's pages where it has them (the 3D Options' categories, flow3d/options3d.ts)
   else if (a.k === 'rotate') overlay.dispatchEvent(new CustomEvent('shoulder', { detail: a.dir }));
+  // X and Y to a window that has a use for them (the gambit screen's line switch and history, town3d/gambit3d.ts)
+  else if (a.k === 'status' || a.k === 'info') overlay.dispatchEvent(new CustomEvent('padkey', { detail: a.k }));
   else if (a.k === 'turns') scrollWindow(overlay, a.dir);
   else if (a.k === 'cursor' && overlay.matches('.spot-walk')) spotWalk(overlay, a.dir);
   else if (a.k === 'cursor' && walked(overlay, a.dir)) return true;

@@ -15,6 +15,7 @@ export const PIECE_NAMES = [
   'title',
   'sheets', // the windows the title and Options open
   'town', // the town's windows
+  'gambit', // the gambit screen over a battle (the town's draws it among its windows)
   'townhud',
   'townpad', // the town's joystick and action button, on a touch device
   'talk', // the speech box of the town and the battle

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { AutoEntry } from '../src/client/auto-turn.ts';
 import {
   actHelp,
   condHelp,
   costChip,
+  entryLine,
   type GambitData,
   helpLine,
   lineWhy,
@@ -87,5 +89,23 @@ describe('gambit help', () => {
       expect(line, `${s.mode} ${s.at}`).toBeTruthy();
       expect(line, `${s.mode} ${s.at}`).not.toContain('undefined');
     }
+  });
+
+  it('writes a turn of the history and the history help', () => {
+    const e: AutoEntry = {
+      turn: 4,
+      who: 'h1',
+      def: 'archer',
+      member: null,
+      lines: [{ slot: 'main', line: 2, when: 'foe_nearest', act: 'shot', unit: 'e0' }],
+      said: 'acertou',
+    };
+    expect(entryLine(e)).toMatch(/^Turno 5: .+, .+ · linha 3 — acertou$/);
+    expect(entryLine({ ...e, lines: [], said: '' })).toMatch(/nada a fazer$/);
+    const hist = at({ mode: 'hist', at: 'h0' });
+    expect(helpLine(hist, mage, [e])).toBe(entryLine(e));
+    expect(helpLine(at({ mode: 'hist', at: 'close' }), mage, [])).toContain('batalha atual');
+    expect(helpLine(at({ mode: 'hist', at: 'h0', notice: { k: 'none' } }), mage, [e])).toContain('nenhuma linha');
+    expect(helpLine(at({ mode: 'hist', at: 'h0', notice: { k: 'gone' } }), mage, [e])).toContain('mudou');
   });
 });

@@ -1,9 +1,18 @@
 // The words of the 3D gambit screen: what each condition, action and cost means, why a line cannot be paid now and the
 // help line for wherever the cursor is. Pure and tested (tests/gambit-help.test.ts); no key is named here, the hints at
 // the foot of the screen do that.
-import { type Condition, type Gambit, type GambitLine, STANCES, type Stance, YIELD } from '../content/gambits.ts';
+import {
+  type Condition,
+  type Gambit,
+  type GambitLine,
+  MAIN_LINES,
+  STANCES,
+  type Stance,
+  YIELD,
+} from '../content/gambits.ts';
 import { ABILITIES } from '../shared/battle/abilities.ts';
 import { CONSUMABLE_IDS } from '../shared/battle/bag.ts';
+import type { AutoEntry } from './auto-turn.ts';
 import { abilityPages, itemDetail } from './battle-text.ts';
 import { actName, conditionName, listName, stanceHelp } from './gambit-edit.ts';
 import {
@@ -16,7 +25,7 @@ import {
   locked,
   slotOf,
 } from './gambit-state.ts';
-import { t } from './i18n.ts';
+import { t, unitName } from './i18n.ts';
 
 // what the screen knows of the hero shown
 export interface GambitData {
@@ -33,12 +42,19 @@ export interface GambitView extends GambitData {
   className: string;
   bagName: string; // which bag the counts are of
 }
-// what the screen's opener gives it (game/gambit-ui.ts): the hero read again after each change, and the changes
-export interface GambitOpen {
+// one hero of the carousel: read again after each change, and the changes
+export interface GambitHero {
+  key: string; // the unit id in battle (the history's `who`), the member id elsewhere
   data(): GambitView;
   save(g: Gambit): void;
   restore(): void; // back to the class preset
   toggleAuto(): void;
+}
+// what the screen's openers give it (game/gambit-ui.ts, game/auto-panel.ts)
+export interface GambitOpen {
+  heroes: GambitHero[];
+  first: number; // the one shown first
+  history(): AutoEntry[]; // this battle's auto turns, newest first; none out of a battle
   onBack(): void;
 }
 
@@ -154,6 +170,16 @@ const order = () =>
 function noticeLine(s: GambitScreen): string {
   const n = s.notice!;
   if (n.k === 'locked') return itemsOnly();
+  if (n.k === 'gone')
+    return t(
+      'Essa linha mudou ou saiu da lista desde aquele turno.',
+      'That line changed or left the list since that turn.',
+    );
+  if (n.k === 'none')
+    return t(
+      'Nesse turno nenhuma linha valeu: não há linha para abrir.',
+      'No line held on that turn: there is no line to open.',
+    );
   if (n.k === 'edge') {
     const list = listName(n.slot);
     return t(`A linha já está na ponta da lista ${list}.`, `The line is already at the end of the ${list} list.`);
@@ -238,6 +264,17 @@ function gridLine(s: GambitScreen, data: GambitData): string {
           );
     if (s.at === 'restore')
       return t('Voltar às listas prontas da classe, com confirmação.', 'Back to the class preset, after a question.');
+    if (s.at === 'all')
+      return t(
+        'Liga o automático de todos; com todos ligados, desliga todos. O herói da vez muda só no próximo turno dele.',
+        'Turns Auto on for everyone; with all on, turns all off. The hero playing now changes from its next turn.',
+      );
+    if (s.at === 'hist')
+      return t(
+        'Os turnos automáticos desta batalha; abrir um leva à linha que o jogou.',
+        'This battle’s auto turns; opening one goes to the line that played it.',
+      );
+    if (/^hero\d+$/.test(s.at)) return t('Ver as listas deste herói.', 'See this hero’s lists.');
     return order();
   }
   const line = lineAt(data.gambit, cell.row);
@@ -252,8 +289,32 @@ function gridLine(s: GambitScreen, data: GambitData): string {
   return lockLine(data, line.act, cell.row) ?? actHelp(line.act, data.bag);
 }
 
-export function helpLine(s: GambitScreen, data: GambitData): string {
+const rowName = (slot: 'main' | 'bonus', line: number) => lineName(slot === 'main' ? line : MAIN_LINES + line);
+// one turn of the history: who, what by which line, and what came of it
+export function entryLine(e: AutoEntry): string {
+  const did = e.lines.length
+    ? e.lines.map((l) => `${actName(l.act)} · ${rowName(l.slot, l.line)}`).join('; ')
+    : t('nada a fazer', 'nothing to do');
+  const came = e.said ? ` — ${e.said}` : '';
+  return t(
+    `Turno ${e.turn + 1}: ${unitName(e.def)}, ${did}${came}`,
+    `Turn ${e.turn + 1}: ${unitName(e.def)}, ${did}${came}`,
+  );
+}
+function histLine(s: GambitScreen, history: readonly AutoEntry[]): string {
+  const e = history[Number(/^h(\d+)$/.exec(s.at)?.[1] ?? -1)];
+  if (e) return entryLine(e);
+  return history.length
+    ? t('Fechar o histórico.', 'Close the history.')
+    : t(
+        'Nenhum turno automático nesta batalha ainda. O histórico guarda só a batalha atual.',
+        'No auto turn in this battle yet. The history keeps the current battle only.',
+      );
+}
+
+export function helpLine(s: GambitScreen, data: GambitData, history: readonly AutoEntry[] = []): string {
   if (s.notice) return noticeLine(s);
+  if (s.mode === 'hist') return histLine(s, history);
   if (s.mode === 'confirm') return askLine(s);
   if (s.mode === 'list') return listLine(s, s.list!, data);
   return s.mode === 'lift' ? liftLine(s) : gridLine(s, data);

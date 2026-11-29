@@ -111,8 +111,11 @@ export const ACTIONS = {
   // the battle builder's live map edit, on and off (battleedit/live-mode.ts): every pad button already has a battle
   // action, so the pad opens it from the debug panel's row and leaves it with Menu (the map builder's panel button)
   live: { keys: ['M'], pad: [] },
-  lineSwitch: { keys: [t('Espaço', 'Space')], pad: [] }, // the gambit screen (town3d/gambit3d.ts)
+  // the gambit screen (town3d/gambit3d.ts): inside a window X and Y mean nothing else (dialog.ts padDialog), and H
+  // reaches the window because the battle and the town leave every key to an open one
+  lineSwitch: { keys: [t('Espaço', 'Space')], pad: ['west'] },
   lineErase: { keys: ['Del'], pad: [] },
+  history: { keys: ['H'], pad: ['north'] },
 } as const satisfies Record<string, { keys: readonly string[]; pad: readonly PadGlyph[] }>;
 export type Act = keyof typeof ACTIONS;
 

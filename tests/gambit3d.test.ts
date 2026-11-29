@@ -41,10 +41,17 @@ const MODES: Record<string, GambitInput[]> = {
   lift: [press('r1.num')],
   erase: [press('r1.num'), press('del')],
   restore: [press('restore')],
+  hist: [{ k: 'history', n: 0 }],
 };
 const walk = (page: Page, at: string, dir: Dir) => neighbour(page.hits, at, dir);
 
 describe('gambit screen: the page', () => {
+  it('names the hero shown in the breadcrumb', () => {
+    const { data, page } = played('mage', []);
+    const crumb = page.items.find((i) => i.k === 'text' && i.str.startsWith('Grupo'));
+    expect(crumb && 'str' in crumb && crumb.str).toBe(`Grupo  ›  Gambit  ›  ${data.name}`);
+  });
+
   it('builds every mode of every class with its words, inside the screen', () => {
     for (const job of JOBS)
       for (const [mode, inputs] of Object.entries(MODES)) {
@@ -81,7 +88,8 @@ describe('gambit screen: the page', () => {
     for (let row = 0; row < GRID_ROWS; row++)
       for (const cell of ['num', 'on', 'cond', 'act'] as const) expect(ids).toContain(cellId(row, cell));
     expect(ids).toEqual(expect.arrayContaining(['auto', 'restore', ...STANCES.map((s) => `st-${s}`)]));
-    expect(ids).toHaveLength(GRID_ROWS * 4 + STANCES.length + 2);
+    // + the switch, the history, the restore button, the hero's face and the switch of all
+    expect(ids).toHaveLength(GRID_ROWS * 4 + STANCES.length + 5);
   });
 
   it('keeps the arrows off the sheet while a list, a line in hand or a question is open', () => {
@@ -134,10 +142,12 @@ describe('gambit screen: the arrows on the sheet', () => {
   it('reaches the stances, the Auto switch and the restore button and comes back', () => {
     expect(walk(page, 'r0.on', 'up')).toBe('st-advance');
     expect(walk(page, 'st-advance', 'down')).toBe('r0.on');
-    expect(walk(page, 'st-advance', 'left')).toBeUndefined();
+    expect(walk(page, 'st-advance', 'left')).toBe('hero0'); // the party's faces down the left
     expect(walk(page, 'st-hold', 'right')).toBeUndefined();
     expect(walk(page, 'st-cautious', 'up')).toBe('auto');
     expect(walk(page, 'auto', 'up')).toBeUndefined();
+    expect(walk(page, 'auto', 'right')).toBe('hist');
+    expect(walk(page, 'hist', 'left')).toBe('auto');
     expect(walk(page, 'auto', 'down')).toMatch(/^st-/);
     expect(walk(page, 'r11.num', 'left')).toBe('restore');
     expect(walk(page, 'restore', 'right')).toBe('r11.num');

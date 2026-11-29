@@ -12,7 +12,7 @@ import { baseDef } from '../shared/battle/units.ts';
 import { eventLog } from './battle-text.ts';
 import { classOf } from './dev-roster.ts';
 import { actName } from './gambit-edit.ts';
-import { type Gambits, gambitOf, isAuto, setAuto } from './gambits.ts';
+import { type Gambits, gambitOf, isAuto, restoreGambit, setAuto, setGambit } from './gambits.ts';
 import { t, unitName } from './i18n.ts';
 
 export interface GambitStore {
@@ -22,6 +22,7 @@ export interface GambitStore {
 // what one automatic turn did, for the history (Nov 28: this battle only, kept in memory)
 export interface AutoEntry {
   turn: number;
+  who: string; // the unit that played it: the gambit screen opens its hero
   def: string;
   member: string | null;
   lines: { slot: ActionKind; line: number; when: Condition; act: string; unit?: string }[]; // a hand-back aims at nobody
@@ -44,6 +45,7 @@ export class AutoTurns {
   history: AutoEntry[] = []; // newest first
   private kept = ''; // the turn the player keeps
   private readonly here = new Set<string>(); // a hero with no party member (outside an expedition): this battle only
+  private readonly lists = new Map<string, Gambit>(); // and its lists changed on the gambit screen, this battle only
   private start: UnitState[] = [];
   private readonly seen = new Map<string, string[]>(); // who stood with each hero at its last turn
 
@@ -86,7 +88,17 @@ export class AutoTurns {
     const job = jobOf(unit.def);
     if (!job) return null;
     const id = this.member(unit.id);
-    return id ? gambitOf(this.store.load(), id, job) : PRESETS[job];
+    return id ? gambitOf(this.store.load(), id, job) : (this.lists.get(unit.id) ?? PRESETS[job]);
+  }
+
+  // the gambit screen's change of a hero's lists; null puts back the class preset
+  edit(unit: UnitState, g: Gambit | null) {
+    const job = jobOf(unit.def);
+    if (!job) return;
+    const id = this.member(unit.id);
+    if (id) this.store.save(g ? setGambit(this.store.load(), id, job, g) : restoreGambit(this.store.load(), id, job));
+    else if (g) this.lists.set(unit.id, g);
+    else this.lists.delete(unit.id);
   }
 
   plays(battle: Battle): boolean {
@@ -116,10 +128,11 @@ export class AutoTurns {
     const used = [...turn.done, ...(turn.handed ? [{ ...turn.handed, act: YIELD }] : [])];
     this.history.unshift({
       turn: played,
+      who: me.id,
       def: me.def,
       member: this.member(me.id),
       lines: used.map((u) => ({ ...u, when: gambit[u.slot][u.line].when })),
-      said: eventLog(turn.events, battle.state),
+      said: eventLog(turn.events.slice(0, turn.own), battle.state), // this turn only: the history names it by its hero
     });
     this.history.length = Math.min(this.history.length, HISTORY);
   }

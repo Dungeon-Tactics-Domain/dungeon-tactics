@@ -229,6 +229,14 @@ export function keyHelp(shown: Shown = 'keyboard'): [string, string][] {
       ),
     ],
     [['help'], 'H · ?', t('as Opções e esta ajuda', 'Options and this help')],
+    [
+      ['lineSwitch', 'history', 'tabs'],
+      '',
+      t(
+        'na tela de gambit: liga ou desliga a linha · o histórico dos turnos automáticos · outro herói',
+        'on the gambit screen: line on or off · the auto turns history · another hero',
+      ),
+    ],
   ];
   const menu = pad ? `${k('cancel')} · ${k('help')}` : 'Esc · H';
   return [

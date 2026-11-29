@@ -1,20 +1,23 @@
-// The gambit windows (Nov 28 grill), dialog() windows drawn as 3D sheets: the heroes with their Auto switch (the battle's
-// Auto and the expedition map) and one hero's editor (those two and the town's Party screen): the two lists, a line's
-// condition and action, and the stance. Each change is saved at once and the window reopens itself.
+// The gambit windows (Nov 28 grill). The 3D gambit screen's openers for the expedition map and the town (town3d/gambit3d.ts),
+// and where that screen does not open (touch, a small page) the dialog() windows drawn as 3D sheets: the heroes with
+// their Auto switch (the battle's Auto and the expedition map) and one hero's editor (those two and the town's Party
+// screen): the two lists, a line's condition and action, and the stance. Each change is saved at once.
 import { CONDITIONS, type Gambit, PRESETS, STANCES } from '../../content/gambits.ts';
 import { START_BAG } from '../../content/items.ts';
 import type { Job } from '../../content/party.ts';
 import type { ActionKind } from '../../shared/battle/action-slots.ts';
 import { withGear } from '../../shared/battle/equipment.ts';
-import { UNIT_DEFS } from '../../shared/battle/units.ts';
+import { UNIT_DEFS, type UnitDef } from '../../shared/battle/units.ts';
+import type { Expedition } from '../../shared/crawl/expedition.ts';
 import { dialog, secondTap } from '../dialog.ts';
 import * as edit from '../gambit-edit.ts';
-import type { GambitOpen } from '../gambit-help.ts';
+import type { GambitHero as GambitHero3d, GambitOpen, GambitView } from '../gambit-help.ts';
 import { loadGambits, saveGambits } from '../gambit-store.ts';
 import { gambitOf, isAuto, restoreGambit, setAuto, setGambit } from '../gambits.ts';
 import { stillFace } from '../hud-pieces.ts';
 import { t, unitName } from '../i18n.ts';
 import { button, el } from '../icons.ts';
+import { looks3d } from '../looks3d.ts';
 import { loadEquip } from '../sheet-lines.ts';
 import { group } from './crawl.ts';
 import { type SheetRow, showSheet } from './sheets.ts';
@@ -105,32 +108,56 @@ export function heroesWindow(heroes: () => GambitSwitch[], onBack: () => void, a
   listWindow(title, t('Vale do próximo turno', 'From the next turn'), rows, onBack, at);
 }
 
-// the expedition map's: the party in the dungeon
-export function partyGambits(ids: string[], onBack: () => void) {
-  const heroes = () =>
-    group()
-      .members.filter((m) => ids.includes(m.id))
-      .map((m): GambitSwitch => {
-        const on = isAuto(loadGambits(), m.id);
-        return {
-          member: m.id,
-          def: m.cls,
-          name: m.name,
-          job: m.cls,
-          on,
-          toggle: () => saveGambits(setAuto(loadGambits(), m.id, !on)),
-        };
-      });
-  heroesWindow(heroes, onBack);
+// the expedition map's: the party in the dungeon, its life and mana as they are now and the bag it carries. The sheet
+// window of the heroes where the 3D screen does not open (touch, a small page)
+export function partyGambits(exp: Expedition, onBack: () => void) {
+  const ids = exp.party.map((h) => h.id);
+  const members = () => group().members.filter((m) => ids.includes(m.id));
+  const heroes = members().map((m) => {
+    const h = exp.party.find((x) => x.id === m.id)!;
+    return memberGambit(
+      { member: m.id, def: m.cls, name: m.name, job: m.cls },
+      (unit) => ({
+        hp: [h.hp, h.max],
+        mana:
+          unit.vars?.mana === undefined
+            ? undefined
+            : [h.mana ?? h.manaMax ?? unit.vars.mana, h.manaMax ?? unit.vars.mana],
+        stamina: full(unit.vars?.stamina),
+      }),
+      exp.bag ?? {},
+      t('Bolsa do grupo', 'Party bag'),
+    );
+  });
+  if (looks3d.gambit?.({ heroes, first: 0, history: () => [], onBack })) return;
+  const switches = () =>
+    members().map((m): GambitSwitch => {
+      const on = isAuto(loadGambits(), m.id);
+      return {
+        member: m.id,
+        def: m.cls,
+        name: m.name,
+        job: m.cls,
+        on,
+        toggle: () => saveGambits(setAuto(loadGambits(), m.id, !on)),
+      };
+    });
+  heroesWindow(switches, onBack);
 }
 
-// what the town's 3D screen reads and changes (town3d/gambit3d.ts): in town the pools are full, with the gear worn, and
-// the bag is the one a descent starts with
-export function townGambit(h: Member, onBack: () => void): GambitOpen {
+const full = (n?: number): [number, number] | undefined => (n === undefined ? undefined : [n, n]);
+
+// one member on the 3D screen: its saved lists and switch, its sheet with the gear worn, the pools `pools` gives it
+function memberGambit(
+  h: Member,
+  pools: (unit: UnitDef) => GambitView['pools'],
+  bag: Record<string, number>,
+  bagName: string,
+): GambitHero3d {
   return {
+    key: h.member,
     data: () => {
       const unit = withGear(UNIT_DEFS[h.job], loadEquip()[h.member]);
-      const full = (n?: number): [number, number] | undefined => (n === undefined ? undefined : [n, n]);
       const saved = loadGambits();
       return {
         name: h.name,
@@ -139,14 +166,38 @@ export function townGambit(h: Member, onBack: () => void): GambitOpen {
         kit: unit.abilities,
         gambit: gambitOf(saved, h.member, h.job),
         auto: isAuto(saved, h.member),
-        pools: { hp: [unit.hp, unit.hp], mana: full(unit.vars?.mana), stamina: full(unit.vars?.stamina) },
-        bag: START_BAG,
-        bagName: t('Bolsa ao descer', 'Bag at the descent'),
+        pools: pools(unit),
+        bag,
+        bagName,
       };
     },
     save: (g) => saveGambits(setGambit(loadGambits(), h.member, h.job, g)),
     restore: () => saveGambits(restoreGambit(loadGambits(), h.member, h.job)),
     toggleAuto: () => saveGambits(setAuto(loadGambits(), h.member, !isAuto(loadGambits(), h.member))),
+  };
+}
+
+// what the town's 3D screen reads and changes (town3d/gambit3d.ts): the members `ids` in order, `first` shown first. In
+// town the pools are full, with the gear worn, and the bag is the one a descent starts with
+export function townGambit(ids: readonly string[], first: string, onBack: () => void): GambitOpen {
+  const heroes = group()
+    .members.filter((m) => ids.includes(m.id))
+    .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+    .map((m) =>
+      memberGambit(
+        { member: m.id, def: m.cls, name: m.name, job: m.cls },
+        (unit) => ({ hp: [unit.hp, unit.hp], mana: full(unit.vars?.mana), stamina: full(unit.vars?.stamina) }),
+        START_BAG,
+        t('Bolsa ao descer', 'Bag at the descent'),
+      ),
+    );
+  return {
+    heroes,
+    first: Math.max(
+      0,
+      heroes.findIndex((h) => h.key === first),
+    ),
+    history: () => [],
     onBack,
   };
 }

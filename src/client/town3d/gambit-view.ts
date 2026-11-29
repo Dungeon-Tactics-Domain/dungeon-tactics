@@ -1,11 +1,14 @@
-// The page of the 3D gambit screen (the mockup Fernando chose, Nov 28): the help line on top, the hero down the left, the
-// sheet with the Auto switch, the stance and the twelve lines of the two lists, and the side panel (gambit-side.ts).
+// The page of the 3D gambit screen (the mockup Fernando chose, Nov 28): the help line on top, the party's faces, the hero
+// and the switch of all down the left, the sheet with the Auto switch, the history, the stance and the twelve lines of
+// the two lists, and the side panel (gambit-side.ts).
 // What changes it is gambit-state.ts; this only draws a state. Pure (tests/gambit3d.test.ts).
 import { type Gambit, STANCES, YIELD } from '../../content/gambits.ts';
 import { sideOf } from '../../shared/battle/gambit-conditions.ts';
+import type { AutoEntry } from '../auto-turn.ts';
 import { actName, conditionName, listName, maxLines, stanceName } from '../gambit-edit.ts';
 import { STANCE_GLYPH } from '../gambit-glyphs.ts';
 import { type GambitView, helpLine } from '../gambit-help.ts';
+import { onAuto } from '../gambit-party.ts';
 import { cellId, type GambitScreen, GRID_ROWS, lineAt } from '../gambit-state.ts';
 import type { Act } from '../glyphs.ts';
 import { t } from '../i18n.ts';
@@ -17,6 +20,7 @@ import {
   conditionPicture,
   framed,
   glyph,
+  grow,
   join,
   type Parts,
   switchArt,
@@ -25,6 +29,56 @@ import { sidePanel } from './gambit-side.ts';
 import { bar, type Dir, fill, type Item, neighbour, type Page, text } from './page.ts';
 
 const onLines = (g: Gambit) => [...g.main, ...g.bonus].filter((l) => l.on).length;
+
+// the heroes the carousel walks, the one shown and this battle's auto turns
+export interface GambitParty {
+  faces: { def: string; name: string; auto: boolean }[];
+  hero: number;
+  history: AutoEntry[];
+}
+const alone = (d: GambitView): GambitParty => ({
+  faces: [{ def: d.def, name: d.name, auto: d.auto }],
+  hero: 0,
+  history: [],
+});
+
+// the party's faces, each saying whether it is on Auto, and the switch of all with its count
+function party(p: GambitParty, s: GambitScreen): Parts {
+  const C = GB.carousel,
+    I = GB.inner,
+    n = p.faces.length,
+    out = s.mode !== 'grid';
+  const size = Math.min(C.face, (I.w - (n - 1) * C.gap) / n),
+    x0 = I.x + (I.w - n * size - (n - 1) * C.gap) / 2;
+  const faces = p.faces.map((f, i): Parts => {
+    const box = { x: x0 + i * (size + C.gap), y: C.y, w: size, h: size },
+      id = `hero${i}`,
+      state = f.auto ? t('automático ligado', 'Auto on') : t('automático desligado', 'Auto off');
+    return {
+      hits: [{ id, box, name: `${f.name}, ${state}`, on: 'paper', out, picked: i === p.hero }],
+      items: [
+        ...framed(box, i === p.hero ? 'edge' : 'shade', s.at === id || i === p.hero),
+        { k: 'face', box: grow(box, -4), def: f.def },
+        text(f.auto ? 'auto' : '—', box.x + size / 2, C.mark, 16, f.auto ? 'ink' : 'soft', {
+          align: 'c',
+          max: size + C.gap,
+        }),
+      ],
+    };
+  });
+  const on = onAuto(p.faces.map((f) => f.auto)),
+    A = GB.all,
+    says = t(`Todos no automático (${on} de ${n})`, `All on auto (${on} of ${n})`);
+  const all: Parts = {
+    hits: [{ id: 'all', box: A, name: says, on: 'paper', out }],
+    items: [
+      ...framed(A, 'shade', s.at === 'all'),
+      ...switchArt(A.x + 12, A.y + A.h / 2, on === n || (!!on && 'some')),
+      text(says, A.x + 74, A.y + A.h / 2, 18, 'ink', { wrap: A.w - 80, maxH: A.h - 4, mid: true }),
+    ],
+  };
+  return join(...faces, all);
+}
 
 function hero(d: GambitView): Item[] {
   const B = GB.bars;
@@ -38,10 +92,10 @@ function hero(d: GambitView): Item[] {
     fill({ x: GB.face.x - 4, y: GB.face.y - 4, w: GB.face.w + 8, h: GB.face.h + 8 }, 'stat'),
     fill(GB.face, 'edge'),
     { k: 'face', box: GB.face, def: d.def },
-    text(d.name, GB.name.x, GB.name.y, 36, 'ink', { align: 'c', max: GB.face.w }),
+    text(d.name, GB.name.x, GB.name.y, 36, 'ink', { align: 'c', max: GB.inner.w }),
     text(`${d.className} · ${stanceName(d.gambit.stance)}`, GB.name.x, GB.name.y + 38, 20, 'soft', {
       align: 'c',
-      max: GB.face.w,
+      max: GB.inner.w,
     }),
     ...pools
       .filter(([, v]) => v)
@@ -51,7 +105,7 @@ function hero(d: GambitView): Item[] {
         return [
           text(name, B.x, y, 18, 'soft'),
           ...bar({ x: B.x + B.track, y: y - B.h / 2, w: B.w, h: B.h }, now / max, tone),
-          text(`${now} / ${max}`, GB.face.x + GB.face.w, y, 18, 'ink', { align: 'r' }),
+          text(`${now} / ${max}`, GB.inner.x + GB.inner.w, y, 18, 'ink', { align: 'r' }),
         ];
       }),
   ];
@@ -170,6 +224,12 @@ function sheet(d: GambitView, s: GambitScreen): Parts {
       ),
     ],
   };
+  const hist = button('hist', GB.hist, t('Histórico', 'History'), {
+    focus: s.at === 'hist',
+    on: s.mode === 'hist',
+    out,
+    name: t('Histórico dos turnos automáticos', 'History of the auto turns'),
+  });
   const stances = STANCES.map((st, i) =>
     button(`st-${st}`, { x: S.x + i * (S.w + S.gap), y: S.y, w: S.w, h: S.h }, stanceName(st), {
       focus: s.at === `st-${st}`,
@@ -198,14 +258,17 @@ function sheet(d: GambitView, s: GambitScreen): Parts {
   return join(
     { items, hits: [] },
     auto,
+    hist,
     ...stances,
     { items: heads, hits: [] },
     ...Array.from({ length: GRID_ROWS }, (_, row) => line(d, s, row)),
   );
 }
 
-function hints(s: GambitScreen): [Act, string][] {
+function hints(s: GambitScreen, heroes: number): [Act, string][] {
   const move: [Act, string] = ['move', t('andar', 'move')];
+  if (s.mode === 'hist')
+    return [move, ['confirm', t('ir à linha', 'go to the line')], ['history', t('fechar', 'close')]];
   if (s.mode === 'list')
     return [
       move,
@@ -225,6 +288,8 @@ function hints(s: GambitScreen): [Act, string][] {
     move,
     ['confirm', t('escolher', 'choose')],
     ['lineSwitch', t('liga ou desliga a linha', 'line on or off')],
+    ['history', t('histórico', 'history')],
+    ...(heroes > 1 ? [['tabs', t('outro herói', 'other hero')] as [Act, string]] : []),
     ['cancel', t('sair', 'leave')],
   ];
 }
@@ -232,6 +297,7 @@ function hints(s: GambitScreen): [Act, string][] {
 // where a cursor left on a button the arrows do not walk now (the pointer put it there) goes back to
 export const home = (s: GambitScreen) => {
   if (s.mode === 'list') return 'it0';
+  if (s.mode === 'hist') return 'close';
   if (s.mode === 'lift') return cellId(s.lift!.row, 'num');
   return s.mode === 'confirm' ? 'keep' : s.at;
 };
@@ -242,17 +308,21 @@ export function arrowTo(page: Page, s: GambitScreen, dir: Dir): string | undefin
   return live.some((h) => h.id === s.at) ? neighbour(live, s.at, dir) : home(s);
 }
 
-export function gambitPage(d: GambitView, s: GambitScreen): Page {
+export function gambitPage(d: GambitView, s: GambitScreen, p: GambitParty = alone(d)): Page {
   const H = GB.help;
   const frame: Item[] = [
     fill(GB.veil, 'veil', { a: 0.96 }),
     fill(H, 'bar'),
     fill({ ...H, h: 2 }, 'stat'),
     fill({ ...H, y: H.y + H.h - 2, h: 2 }, 'stat'),
-    text(helpLine(s, d), H.x + 24, H.y + H.h / 2, 24, 'light', { wrap: 1560, maxH: H.h, mid: true }),
-    text(`${t('Grupo', 'Party')}  ›  Gambit`, H.x + H.w - 20, H.y + H.h / 2, 18, 'dim', { align: 'r' }),
-    text('', GB.hints.x, GB.hints.y, 22, 'dim', { align: 'r', keys: hints(s) }),
+    text(helpLine(s, d, p.history), H.x + 24, H.y + H.h / 2, 24, 'light', { wrap: 1560, maxH: H.h, mid: true }),
+    // the hero shown, as the carousel changes it; the help line wraps before it (1560 of the band's 1856)
+    text(`${t('Grupo', 'Party')}  ›  Gambit  ›  ${d.name}`, H.x + H.w - 20, H.y + H.h / 2, 18, 'dim', {
+      align: 'r',
+      max: 260,
+    }),
+    text('', GB.hints.x, GB.hints.y, 22, 'dim', { align: 'r', keys: hints(s, p.faces.length) }),
   ];
-  const body = join(sheet(d, s), summary(d, s), sidePanel(d, s));
+  const body = join(sheet(d, s), party(p, s), summary(d, s), sidePanel(d, s, p.history));
   return { items: [...frame, ...hero(d), ...body.items], hits: body.hits.map((h) => ({ ...h, glove: GB.glove })) };
 }

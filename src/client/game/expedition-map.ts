@@ -210,12 +210,7 @@ export function expeditionScreen(exp: Expedition) {
     if (act) (row.disabled ? infoRow : row).focus();
   };
   const infoRow = commandRow('blue', t('Informações', 'Information'), () => infoScreen(() => infoRow.focus()));
-  const gambitRow: HTMLButtonElement = commandRow('blue', 'Gambit', () =>
-    partyGambits(
-      exp.party.map((h) => h.id),
-      () => gambitRow.focus(),
-    ),
-  );
+  const gambitRow: HTMLButtonElement = commandRow('blue', 'Gambit', () => partyGambits(exp, () => gambitRow.focus()));
   // the 2nd tap confirms: going back ends the descent (decision 32), alive, so its gold goes home whole
   const backRow = commandRow('bronze', t('Voltar à cidade', 'Back to town'), (e: Event) => {
     const again = t(
