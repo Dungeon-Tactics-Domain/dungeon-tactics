@@ -9,9 +9,12 @@ const KEY = 'dt:bodies';
 export const HEADS = [2, 3, 4, 5] as const; // 2 is KayKit's own figure; 3 to 5 are scripts/assets/four-heads.mjs
 export type Heads = (typeof HEADS)[number];
 export type Sex = 'f' | 'm';
+export const BATS = ['own', 'quaternius'] as const; // Fernando, Nov 29: his own bat by default, a key back to the old one
+export type Bat = (typeof BATS)[number];
 export interface Bodies {
   heads: Heads;
   sex: Record<string, Sex>; // by the unit's id in its battle; a unit not here takes its class's default
+  bat: Bat;
 }
 
 // the 10 KayKit humanoids built at 3, 4 and 5 heads; the snake, rat, spider and bat keep their own rigs
@@ -32,7 +35,8 @@ export function parseBodies(v: unknown): Bodies {
       .filter(([id, s]) => ID.test(id) && (s === 'f' || s === 'm'))
       .slice(0, MAX_SEX),
   ) as Record<string, Sex>;
-  return { heads, sex };
+  const bat = BATS.find((b) => b === o.bat) ?? 'own';
+  return { heads, sex, bat };
 }
 
 let saved = parseBodies(store.json(KEY));
@@ -42,9 +46,10 @@ export function setBodies(b: Bodies) {
   store.set(KEY, JSON.stringify(saved));
 }
 
-// the file a model draws from at this height: the stock one at 2 heads and for anything outside the 10 humanoids
-export const modelFile = (model: string, heads: Heads = saved.heads) =>
-  heads > 2 && HUMANOIDS.has(model) ? `${model}_${heads}h` : model;
+// the file a model draws from at this height: the stock one at 2 heads and for anything outside the 10 humanoids; the
+// bat from the one picked
+export const modelFile = (model: string, heads: Heads = saved.heads, bat: Bat = saved.bat) =>
+  model === 'bat' && bat === 'own' ? 'bat_own' : heads > 2 && HUMANOIDS.has(model) ? `${model}_${heads}h` : model;
 
 // a sex only for the living humanoids: the skeletons and the creatures keep their model's body
 export const hasSex = (def: string) => LIVING.includes(modelOf(def));

@@ -1,7 +1,18 @@
 // Debug › Models (Fernando, Nov 25: pick the figures' height and each character's body "para testar antes de conferir
 // as animações"; "basta homem q eh base e mulher"): the height in heads for the 10 humanoids and, per living humanoid of
 // this battle, man or woman. Saved per player (bodies.ts); a change reloads the battle where it stands.
-import { type Bodies, bodies, HEADS, type Heads, hasSex, type Sex, setBodies, sexOf } from '../bodies.ts';
+import {
+  BATS,
+  type Bat,
+  type Bodies,
+  bodies,
+  HEADS,
+  type Heads,
+  hasSex,
+  type Sex,
+  setBodies,
+  sexOf,
+} from '../bodies.ts';
 import { t, unitName } from '../i18n.ts';
 import type { Game } from '../main.ts';
 import { navigate } from '../nav.ts';
@@ -41,6 +52,16 @@ export function bodyGroup(g: Game): OptionsGroup {
         ]),
         () => bodies().heads,
         (h) => change(g, (b) => void (b.heads = h)),
+      ),
+      pick(
+        t('Morcego', 'Bat'),
+        t('O morcego novo, feito por nós, ou o antigo da Quaternius.', 'Our new bat or the old Quaternius one.'),
+        BATS.map((b): [Bat, string] => [
+          b,
+          b === 'own' ? t('Novo', 'New') : t('Antigo (Quaternius)', 'Old (Quaternius)'),
+        ]),
+        () => bodies().bat,
+        (v) => change(g, (b) => void (b.bat = v)),
       ),
       ...living.map((u) =>
         pick(

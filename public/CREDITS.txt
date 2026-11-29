@@ -27,6 +27,9 @@ models/rat.glb, models/spider.glb and models/bat.glb (the swarm creatures, since
   "Rat", "Spider" and "Bat" by Quaternius, Public Domain (CC0) - https://poly.pizza/m/iltq5bVNaV,
   https://poly.pizza/m/yRYJiAJyiM and https://poly.pizza/m/hNO9XvjlKa
   Copied unchanged, each with its own rig and clips (the bat's Bat_Flying stands in for idle and walk).
+models/bat_own.glb (the bat, since Nov 29, 2026)
+  Our own model: modelled, rigged, painted and animated by Fernando Fonteles for this game.
+  Clips renamed by scripts/assets/bat-own.mjs. The Quaternius bat above stays as Debug › Models › Bat › Old.
 chars/*.webp (the other 9 portraits)
   Rendered from the characters themselves by scripts/portraits.mjs.
 chars/px/*.webp (faces in the dialogue box, since Nov 15, 2026)
