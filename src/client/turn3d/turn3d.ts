@@ -14,7 +14,7 @@ import { battleFace, type Expression, frameOf } from '../battle-face.ts';
 import type { Forecast } from '../forecast.ts';
 import { turnsFolded } from '../hud-queue.ts';
 import { ATLAS_COLUMNS, atlasCell } from '../icons.ts';
-import { modelOf } from '../markers.ts';
+import { portraitUrl } from '../markers.ts';
 import { ATLAS_CELL, ATLAS_URL } from '../ui3d/atlas.ts';
 import type { Faces } from '../ui3d/face.ts';
 import type { Ui3dLayer, Ui3dScreen } from '../ui3d/layer.ts';
@@ -168,14 +168,14 @@ export class Turn3d implements Ui3dScreen {
     // the HUD's .tinted filter, approximated: the face's light in the unit's glow colour
     if (tint) un.uTint.value.set(...(hex(tint) as [number, number, number]), 0.55);
     c.face = battleFace(u.def);
-    const model = modelOf(u.def);
+    const pic = portraitUrl(u.def); // '' with no rendered portrait (Fernando's monsters): no face, no missing file
     if (c.face) {
       const n = c.face.frames;
       c.crop = (frame) => uv.set((frame + (1 - INNER) / 2) / n, 0, INNER / n, 1);
       c.crop(frameOf(c.face, this.expression(u)));
       un.uFace.value = this.textures.get(`/chars/${c.face.sheet}`, () => (un.uHasFace.value = 1));
-    } else if (model) {
-      un.uFace.value = this.textures.get(`/chars/${model}.webp`, (img) => {
+    } else if (pic) {
+      un.uFace.value = this.textures.get(pic, (img) => {
         uv.set(0, 0, 1, Math.min(1, img.width / INNER / img.height));
         un.uHasFace.value = 1;
       });

@@ -2,13 +2,14 @@
 // face. Kept apart from the faces so talk.ts can use it without importing the HUD.
 import { UNIT_DEFS } from '../shared/battle/units.ts';
 import { el } from './icons.ts';
-import { modelOf } from './markers.ts';
+import { portraitUrl } from './markers.ts';
 
-// portrait of the rendered KayKit character (public/chars, scripts/portraits.mjs); the Beacon has no character: a CSS crystal
+// portrait of the rendered KayKit character (public/chars, scripts/portraits.mjs); the Beacon and a model with no rendered
+// portrait (Fernando's monsters, Nov 29) get a CSS crystal
 export function portrait(def: string) {
-  const model = modelOf(def);
+  const src = portraitUrl(def);
   // tinted unit (UnitDef.tint, the Acolyte over the mage): the portrait gets the .tinted filter to match the character
-  return model
-    ? el('img', { class: `portrait${UNIT_DEFS[def]?.tint ? ' tinted' : ''}`, src: `/chars/${model}.webp`, alt: '' })
+  return src
+    ? el('img', { class: `portrait${UNIT_DEFS[def]?.tint ? ' tinted' : ''}`, src, alt: '' })
     : el('span', { class: 'portrait gem', 'aria-hidden': 'true' });
 }

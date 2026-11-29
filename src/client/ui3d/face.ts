@@ -4,7 +4,7 @@
 // (town3d.ts draws its faces with its own copy of this, on the neutral frame only.)
 import { Mesh, ShaderMaterial, type Texture, TextureLoader, Vector4 } from 'three';
 import { battleFace, type Expression, frameOf } from '../battle-face.ts';
-import { modelOf } from '../markers.ts';
+import { portraitUrl } from '../markers.ts';
 import type { Box } from './layout.ts';
 import { QUAD, QUAD_VERT } from './panel.ts';
 
@@ -22,7 +22,7 @@ export type Faces = Map<string, Texture>;
 // `grey`: a fallen hero's face; `ready`: the picture landed, draw again
 export function faceMesh(faces: Faces, def: string, expr: Expression, b: Box, ready: () => void, grey = false) {
   const f = battleFace(def),
-    url = f ? `/chars/${f.sheet}` : `/chars/${modelOf(def)}.webp`,
+    url = f ? `/chars/${f.sheet}` : portraitUrl(def),
     uv = new Vector4(f ? frameOf(f, expr) / f.frames : 0, 0, f ? 1 / f.frames : 1, 1);
   const crop = (tex: Texture) => {
     const { width: w, height: h } = tex.image as HTMLImageElement;
@@ -30,12 +30,13 @@ export function faceMesh(faces: Faces, def: string, expr: Expression, b: Box, re
     ready();
   };
   let tex = faces.get(url);
-  if (!tex) {
+  // no rendered portrait (Fernando's monsters, Nov 29): an empty face, not a request for a missing file
+  if (!tex && url) {
     const made = (tex = new TextureLoader().load(url, () => made.dispatchEvent({ type: 'ready' } as never)));
     faces.set(url, tex);
   }
-  if (tex.image) crop(tex);
-  else tex.addEventListener('ready' as never, () => crop(tex));
+  if (tex?.image) crop(tex);
+  else tex?.addEventListener('ready' as never, () => crop(tex!));
   const m = new Mesh(
     QUAD,
     new ShaderMaterial({
@@ -44,7 +45,12 @@ export function faceMesh(faces: Faces, def: string, expr: Expression, b: Box, re
       transparent: true,
       depthTest: false,
       depthWrite: false,
-      uniforms: { uMap: { value: tex }, uUv: { value: uv }, uAlpha: { value: 1 }, uGrey: { value: grey ? 1 : 0 } },
+      uniforms: {
+        uMap: { value: tex ?? null },
+        uUv: { value: uv },
+        uAlpha: { value: 1 },
+        uGrey: { value: grey ? 1 : 0 },
+      },
     }),
   );
   m.scale.set(b.w, b.h, 1);

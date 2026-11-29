@@ -6,7 +6,7 @@ import { type Colors, label, lift, put, rgba } from '../flow3d/draw.ts';
 import type { MapView } from '../game/expedition-map.ts';
 import type { Part, Quad, Rgba } from '../hints3d/hints3d.ts';
 import { t } from '../i18n.ts';
-import { modelOf } from '../markers.ts';
+import { portraitUrl } from '../markers.ts';
 import { Icon } from '../menu3d/column.ts';
 import type { Ui3dLayer } from '../ui3d/layer.ts';
 import { type Box, place, REGIONS } from '../ui3d/layout.ts';
@@ -57,7 +57,7 @@ export class Pen {
   face(def: string, box: Box): Mesh {
     const b = this.box(box),
       f = battleFace(def),
-      url = f ? `/chars/${f.sheet}` : `/chars/${modelOf(def)}.webp`,
+      url = f ? `/chars/${f.sheet}` : portraitUrl(def),
       uv = new Vector4(0, 0, f ? 1 / f.frames : 1, 1);
     const mat = new ShaderMaterial({
       vertexShader: QUAD_VERT,
@@ -74,13 +74,14 @@ export class Pen {
     };
     // one texture per picture; a face asked for while its picture still loads is fitted when it lands
     let tex = this.faces.get(url);
-    if (!tex) {
+    // no rendered portrait (Fernando's monsters, Nov 29): an empty face, not a request for a missing file
+    if (!tex && url) {
       const made = (tex = new TextureLoader().load(url, () => made.dispatchEvent({ type: 'ready' } as never)));
       this.faces.set(url, tex);
     }
-    if (tex.image) crop(tex);
-    else tex.addEventListener('ready' as never, () => crop(tex));
-    mat.uniforms.uMap.value = tex;
+    if (tex?.image) crop(tex);
+    else tex?.addEventListener('ready' as never, () => crop(tex!));
+    mat.uniforms.uMap.value = tex ?? null;
     const m = new Mesh(QUAD, mat);
     m.scale.set(b.w, b.h, 1);
     m.position.set(b.x + b.w / 2, -(b.y + b.h / 2), 0);

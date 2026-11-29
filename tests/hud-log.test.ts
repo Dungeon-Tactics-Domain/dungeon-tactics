@@ -14,7 +14,7 @@ describe('summary of what happened', () => {
       ],
       { ...state, units: state.units.filter((u) => u.id !== 'e-mage') },
     );
-    expect(text).toBe('Ladino: Faca arremessada → Mago sombrio −6 · Mago sombrio caiu');
+    expect(text).toBe('Ladino: Faca arremessada → Mímico −6 · Mímico caiu');
   });
 
   it('miss, heal, wall hit and fall', () => {
@@ -29,7 +29,7 @@ describe('summary of what happened', () => {
         ],
         state,
       ),
-    ).toBe('Mago: Cura → Guerreiro +8 · errou Soldado (40%) · Bruto bateu −3 · Bruto caiu de altura −5');
+    ).toBe('Mago: Cura → Guerreiro +8 · errou Slime (40%) · Lobo bateu −3 · Lobo caiu de altura −5');
   });
 
   it('life regen at the start of a turn is its own sentence, not part of the strike before it', () => {
@@ -42,7 +42,7 @@ describe('summary of what happened', () => {
         ],
         state,
       ),
-    ).toBe('Ladino: Faca arremessada → Mago sombrio −6 | Guerreiro +10 de regeneração');
+    ).toBe('Ladino: Faca arremessada → Mímico −6 | Guerreiro +10 de regeneração');
   });
 
   it('just moving produces no summary', () => {

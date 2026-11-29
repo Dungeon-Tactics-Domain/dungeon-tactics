@@ -12,7 +12,7 @@ import type { Pos, UnitState } from '../battle/types.ts';
 import { UNIT_DEFS } from '../battle/units.ts';
 
 // whole tiles from each enemy to the nearest hero at the start: 10 to 14 half tiles, contact on the 1st or 2nd turn, on
-// the 24x24 room too (the extra room is for flanking); the Colossus, which does not walk, 16 to 20 half tiles away. A
+// the 24x24 room too (the extra room is for flanking); a big boss (the bone boss since Nov 29, slow), 16 to 20 half tiles away. A
 // ranged enemy may still hit on its first turn, which Fernando accepted on Nov 15 (enemies may act on turn 1)
 export const NEAR = 5;
 export const FAR = 7;

@@ -11,7 +11,7 @@ import type { BattleState, UnitState } from '../../shared/battle/types.ts';
 import { UNIT_DEFS } from '../../shared/battle/units.ts';
 import { battleFace, type Expression, frameOf } from '../battle-face.ts';
 import type { Forecast } from '../forecast.ts';
-import { modelOf } from '../markers.ts';
+import { portraitUrl } from '../markers.ts';
 import type { Ui3dLayer, Ui3dScreen } from '../ui3d/layer.ts';
 import { place, REGIONS, type Region } from '../ui3d/layout.ts';
 import { QUAD } from '../ui3d/panel.ts';
@@ -178,15 +178,15 @@ class Sheet {
     this.faceOf = u.def;
     this.face = battleFace(u.def);
     this.frame = -1;
-    const model = modelOf(u.def);
+    const pic = portraitUrl(u.def); // '' with no rendered portrait (Fernando's monsters): no face, no missing file
     const mine = () => this.faceOf === u.def; // a slow image must not land on the next unit's portrait
     if (this.face) {
       const n = this.face.frames;
       this.crop = (frame) => uv.set((frame + (1 - ratio) / 2) / n, 0, ratio / n, 1);
       un.uFace.value = load(`/chars/${this.face.sheet}`, () => mine() && (un.uHasFace.value = 1));
-    } else if (model) {
+    } else if (pic) {
       this.crop = () => {};
-      un.uFace.value = load(`/chars/${model}.webp`, (img) => {
+      un.uFace.value = load(pic, (img) => {
         if (!mine()) return;
         uv.set(0, 0, 1, Math.min(1, img.width / ratio / img.height));
         un.uHasFace.value = 1;

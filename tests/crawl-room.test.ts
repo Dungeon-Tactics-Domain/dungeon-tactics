@@ -133,7 +133,7 @@ describe('crawl rooms: 500 seeds', () => {
 
   it('the boss stands at the back, one level above the ground around it', () => {
     for (const { room } of built.filter((_, i) => optionsOf(i).boss)) {
-      const c = room.spawns.find((s) => s.def === 'colossus')!;
+      const c = room.spawns.find((s) => s.def === 'bone_boss')!;
       expect(c.y, room.id).toBe(1);
       expect(tileAt(room.grid, c).h, room.id).toBe(Math.min(3, tileAt(room.grid, { x: c.x, y: 0 }).h + 1));
     }
@@ -146,39 +146,44 @@ describe('crawl rooms: 500 seeds', () => {
     const first = built.slice(0, 25);
     let h = 0x811c9dc5;
     for (const ch of JSON.stringify(first)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
-    expect(CRAWL_VERSION).toBe('crawl12');
-    expect(first.map((b) => b.tries).join(' ')).toBe('4 4 3 3 3 3 1 2 5 1 3 2 5 10 2 3 1 1 2 1 2 3 1 1 10');
-    expect((h >>> 0).toString(16)).toBe('782c12fd');
+    expect(CRAWL_VERSION).toBe('crawl13');
+    expect(first.map((b) => b.tries).join(' ')).toBe('1 1 1 3 3 3 1 2 5 1 3 2 1 3 2 2 1 1 2 1 2 5 1 1 2');
+    expect((h >>> 0).toString(16)).toBe('f1d9a5e0');
   });
 
-  it('a snake starts with its whole body on plain ground inside the border, clear of every other unit', () => {
-    // the generator places squares; the tail lies behind the head, opposite the facing initialState gives (the nearest
-    // hero), so a head on row 1 facing the heroes would put the tail on the border, a head beside a hero inside it
-    let snakes = 0;
-    for (const { room } of built.filter((b) => b.room.spawns.some((s) => UNIT_DEFS[s.def].halfLength))) {
-      const half = halve({ ...room, id: 'crawl-snake-test' });
-      const state = initialState(half, 1);
-      for (const u of state.units.filter((v) => UNIT_DEFS[v.def].halfLength)) {
-        snakes++;
-        const body = footprint(u);
-        expect(body.length, room.id).toBe(2);
-        expect(bodyFits(half.grid, state, u, u.pos, u.facing), `${room.id} ${u.id}`).toBe(true);
-        const head = tileAt(room.grid, { x: u.pos.x / 2, y: u.pos.y / 2 });
-        for (const c of body) {
-          const p = { x: c.x >> 1, y: c.y >> 1 },
-            t = tileAt(room.grid, p);
-          expect(
-            t.terrain === 'floor' && !t.depth && !t.spikes && !t.ramp && t.h === head.h,
-            `${room.id} ${u.id}`,
-          ).toBe(true);
-          expect(p.x > 0 && p.y > 0 && p.x < room.grid.width - 1 && p.y < room.grid.height - 1, u.id).toBe(true);
-          for (const o of room.spawns.filter((s) => s.id !== u.id))
-            expect(dist(p, o), `${room.id} ${u.id} near ${o.id}`).toBeGreaterThanOrEqual(2);
+  // Nov 29: the snake left the game with the old monsters; the check waits for the next long body in the crawl tables
+  const longBody = CRAWL_GROUPS.some((g) => g.enemies.some((e) => UNIT_DEFS[e].halfLength));
+  it.skipIf(!longBody)(
+    'a snake starts with its whole body on plain ground inside the border, clear of every other unit',
+    () => {
+      // the generator places squares; the tail lies behind the head, opposite the facing initialState gives (the nearest
+      // hero), so a head on row 1 facing the heroes would put the tail on the border, a head beside a hero inside it
+      let snakes = 0;
+      for (const { room } of built.filter((b) => b.room.spawns.some((s) => UNIT_DEFS[s.def].halfLength))) {
+        const half = halve({ ...room, id: 'crawl-snake-test' });
+        const state = initialState(half, 1);
+        for (const u of state.units.filter((v) => UNIT_DEFS[v.def].halfLength)) {
+          snakes++;
+          const body = footprint(u);
+          expect(body.length, room.id).toBe(2);
+          expect(bodyFits(half.grid, state, u, u.pos, u.facing), `${room.id} ${u.id}`).toBe(true);
+          const head = tileAt(room.grid, { x: u.pos.x / 2, y: u.pos.y / 2 });
+          for (const c of body) {
+            const p = { x: c.x >> 1, y: c.y >> 1 },
+              t = tileAt(room.grid, p);
+            expect(
+              t.terrain === 'floor' && !t.depth && !t.spikes && !t.ramp && t.h === head.h,
+              `${room.id} ${u.id}`,
+            ).toBe(true);
+            expect(p.x > 0 && p.y > 0 && p.x < room.grid.width - 1 && p.y < room.grid.height - 1, u.id).toBe(true);
+            for (const o of room.spawns.filter((s) => s.id !== u.id))
+              expect(dist(p, o), `${room.id} ${u.id} near ${o.id}`).toBeGreaterThanOrEqual(2);
+          }
         }
       }
-    }
-    expect(snakes).toBeGreaterThan(10);
-  });
+      expect(snakes).toBeGreaterThan(10);
+    },
+  );
 
   it('every tile, split into half tiles too, carries a look the smooth painted terrain draws', () => {
     // a look missing from PAINT falls back to KayKit blocks (scene/board.ts), the crude look these rooms had (Nov 15)
@@ -299,7 +304,7 @@ describe('verifyRoom: a broken room for each rule', () => {
     );
     expect(broken((r) => (r.grid.tiles[0].h = 4)).join()).toMatch(/heights 0 to 3/);
     const boss = generateRoom(1, { boss: true });
-    const c = boss.spawns.find((s) => s.def === 'colossus')!;
+    const c = boss.spawns.find((s) => s.def === 'bone_boss')!;
     const r = structuredClone(boss);
     at(r, { x: c.x + 1, y: c.y + 1 }).h -= 1;
     expect(verifyRoom(r).join()).toMatch(/not on even ground/);

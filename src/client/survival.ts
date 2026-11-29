@@ -49,7 +49,7 @@ export function survivalScenario(turns = SURVIVE_TURNS): Scenario {
     {
       map: 'ash_wood',
       heroes: ['warrior', 'archer', 'mage', 'rogue'].map((b) => unitFrom(b)),
-      enemies: ['brute', 'skeleton_archer', 'dark_mage', 'brute'].map(tough),
+      enemies: ['slime', 'wolf', 'mimic', 'wolf'].map(tough),
     },
     SURVIVAL_ID,
     ['Até o amanhecer', 'Until Dawn'],

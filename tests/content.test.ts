@@ -9,13 +9,15 @@ import { ABILITIES } from '../src/shared/battle/abilities.ts';
 import { ITEMS } from '../src/shared/battle/equipment.ts';
 import { TERRAIN } from '../src/shared/battle/grid.ts';
 import { MAPS } from '../src/shared/battle/scenarios.ts';
-import { UNIT_DEFS } from '../src/shared/battle/units.ts';
 import { kindKey } from '../src/shared/mapedit/doc.ts';
 
 // Content in src/content refers to itself by id (a map names unit classes, a crawl group its enemies). A typo only shows
 // up mid-game, so it shows up here. Covered elsewhere, not repeated: full grid and free spawns and ramps (scenario-maps).
 const unique = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i);
 const mapIds = MAPS.map((m) => m.id);
+// the content's own sheets: setup.ts adds the old monsters to the registry for the engine tests, and the game must not
+// point at them
+const UNIT_DEFS = Object.fromEntries(UNIT_LIST.map((u) => [u.id, u]));
 
 describe('content ids', () => {
   // the registries are built with Object.fromEntries, which keeps the last of two equal ids without a word

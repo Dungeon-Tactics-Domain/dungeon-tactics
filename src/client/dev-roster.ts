@@ -162,7 +162,7 @@ export function buildDevScenario(
       // unchanged name = the class's in both languages; own name (Bran, Vesper) is the same in both; en only if it comes in the cast
       const en = u.en ?? (u.name === UNIT_DEFS[u.base].name ? UNIT_DEFS[u.base].en : u.name);
       BASE[id] = u.base;
-      // size comes from the class (the Colossus occupies 2x2 like the original)
+      // size comes from the class (the bone boss occupies 2x2 like the original)
       // the class's resistances, dodge and power (Nov 15): not editable here, so every hero and enemy keeps its class's;
       // and the class's mana or stamina pool and regen (Nov 16), copied so no sheet shares the class's object;
       // the equipment adds its pieces on top (withGear, equipment.ts), the same sheet the party's Sheet shows

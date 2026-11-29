@@ -171,13 +171,16 @@ export function openBestiary() {
   }
 
   const rows = cat.map((e, i) => monsterRow(e, () => setMonster(i)));
-  const game = cat.filter((e) => e.def).length;
-  const group = (name: string, n: number) => el('div', { class: 'bestiary-group' }, name, el('span', {}, String(n)));
+  // the game's enemies, the monsters that left it (Nov 29), then the bestiary's own; an empty group is left out
+  const ends = [cat.filter((e) => e.def).length, cat.filter((e) => e.def || e.old).length, cat.length];
+  const group = (name: string, from: number, to: number) =>
+    to > from
+      ? [el('div', { class: 'bestiary-group' }, name, el('span', {}, String(to - from))), ...rows.slice(from, to)]
+      : [];
   list.append(
-    group(t('Inimigos do jogo', 'Game enemies'), game),
-    ...rows.slice(0, game),
-    group(t('Só no Bestiário', 'Bestiary only'), cat.length - game),
-    ...rows.slice(game),
+    ...group(t('Inimigos do jogo', 'Game enemies'), 0, ends[0]),
+    ...group(t('Monstros antigos', 'Old monsters'), ends[0], ends[1]),
+    ...group(t('Só no Bestiário', 'Bestiary only'), ends[1], ends[2]),
   );
 
   function setMonster(i: number) {

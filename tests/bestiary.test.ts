@@ -19,14 +19,25 @@ import {
 import { BESTIARY } from '../src/content/bestiary.ts';
 
 describe('bestiary list', () => {
-  it('lists each game enemy model once, the bat with the new and the old file, skeletons by heads', () => {
+  it('lists each game enemy model once, the old monsters after them, the bat with its three files, skeletons by heads', () => {
     const game = gameMonsters();
     const ids = game.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(expect.arrayContaining(['bat', 'rat', 'spider', 'snake', 'skeleton_minion']));
+    // Nov 29: the game's monsters are Fernando's five; the old ones stay listed by the model they wore
+    expect(
+      game
+        .filter((e) => !e.old)
+        .map((e) => e.id)
+        .sort(),
+    ).toEqual(['bat', 'bone_boss', 'mimic', 'slime', 'wolf']);
+    expect(ids).toEqual(expect.arrayContaining(['rat', 'spider', 'snake', 'skeleton_minion', 'barbarian']));
     expect(game.find((e) => e.id === 'bat')!.versions.map((v) => v.file)).toEqual([
+      'models/bestiary/bat/repainted.glb',
       'models/bat_own.glb',
       'models/bat.glb',
+    ]);
+    expect(game.find((e) => e.id === 'mimic')!.versions.map((v) => v.file)).toEqual([
+      'models/bestiary/mimic/hi3d_rig.glb',
     ]);
     expect(game.find((e) => e.id === 'skeleton_minion')!.versions.map((v) => v.id)).toEqual([
       'skeleton_minion',
@@ -150,7 +161,8 @@ describe('bestiary window helpers', () => {
     expect(withPic.length).toBeGreaterThan(0);
     expect(withPic.filter((e) => !existsSync(`public/${portraitOf(e)}`))).toEqual([]);
     expect(portraitOf(cat.find((e) => e.id === 'bat')!)).toBeNull();
-    expect(gameMonsters().every((e) => e.def)).toBe(true);
-    expect(cat.find((e) => e.id === 'slime')?.def).toBeUndefined();
+    expect(gameMonsters().every((e) => !!e.def !== !!e.old)).toBe(true);
+    const rat = cat.find((e) => e.id === 'rat')!;
+    expect([rat.old, rat.def]).toEqual([true, undefined]);
   });
 });

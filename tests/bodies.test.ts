@@ -10,7 +10,7 @@ describe('Debug › Models settings', () => {
       sex: { 'h-mage': 'm', r1: 'f' },
       bat: 'quaternius',
     });
-    for (const bad of [undefined, 'x', 1, 'OWN']) expect(parseBodies({ bat: bad }).bat).toBe('own');
+    for (const bad of [undefined, 'x', 1, 'OWN']) expect(parseBodies({ bat: bad }).bat).toBe('repainted');
     for (const bad of [null, 'x', 3, [], { heads: 6 }, { heads: '4' }]) expect(parseBodies(bad).heads).toBe(2);
     expect(parseBodies({ sex: { 'a b': 'f', ok: 'x', fine: 'f' } }).sex).toEqual({ fine: 'f' });
     expect(parseBodies({ sex: ['f'] }).sex).toEqual({});
@@ -22,9 +22,15 @@ describe('Debug › Models settings', () => {
     expect(modelFile('knight', 2)).toBe('knight');
     expect(modelFile('skeleton_minion', 4)).toBe('skeleton_minion_4h');
     expect(modelFile('rat', 5)).toBe('rat');
-    expect(modelFile('bat', 4, 'own')).toBe('bat_own'); // Fernando's own bat, the old one only by its key
+    // Nov 29: the repainted bestiary bat is the default; his own bat and the Quaternius one by their keys
+    expect(modelFile('bat', 4, 'repainted')).toBe('bestiary/bat/repainted');
+    expect(modelFile('bat', 4, 'own')).toBe('bat_own');
     expect(modelFile('bat', 4, 'quaternius')).toBe('bat');
     expect(existsSync('public/models/bat_own.glb')).toBe(true);
+    // Fernando's monsters wear their bestiary files in place
+    for (const m of ['slime', 'wolf', 'mimic', 'bone_boss', 'bat'])
+      expect(existsSync(`public/models/${modelFile(m, 4)}.glb`), m).toBe(true);
+    expect(modelFile('mimic', 4)).toBe('bestiary/mimic/hi3d_rig');
     expect(modelFile('rogue', 3)).toBe('rogue'); // the corpse's plain Rogue has no taller file
     for (const m of ['knight', 'ranger', 'mage', 'rogue_hooded', 'lancer', 'barbarian'])
       for (const h of [3, 4, 5] as const) expect(existsSync(`public/models/${modelFile(m, h)}.glb`)).toBe(true);

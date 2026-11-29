@@ -5,6 +5,7 @@ import {
   BATS,
   type Bat,
   type Bodies,
+  batName,
   bodies,
   HEADS,
   type Heads,
@@ -55,11 +56,11 @@ export function bodyGroup(g: Game): OptionsGroup {
       ),
       pick(
         t('Morcego', 'Bat'),
-        t('O morcego novo, feito por nós, ou o antigo da Quaternius.', 'Our new bat or the old Quaternius one.'),
-        BATS.map((b): [Bat, string] => [
-          b,
-          b === 'own' ? t('Novo', 'New') : t('Antigo (Quaternius)', 'Old (Quaternius)'),
-        ]),
+        t(
+          'O repintado do Bestiário, o nosso com o Combo ou o antigo da Quaternius.',
+          'The Bestiary’s repainted one, our own with the Combo or the old Quaternius one.',
+        ),
+        BATS.map((b): [Bat, string] => [b, batName(b)]),
         () => bodies().bat,
         (v) => change(g, (b) => void (b.bat = v)),
       ),

@@ -1,7 +1,8 @@
 // The bestiary's placeholder monsters (Fernando, Nov 29): each generation method under test, one GLB per version in
 // public/models/bestiary/<monster>/<version>.glb. Internal placeholders: they ship on the site with a seal (the client's
-// Debug › Bestiary), never as a game unit. Adding one = copy the file there and add a line here. The game's own enemies
-// join the list in the client (src/client/bestiary.ts), so they need no line.
+// Debug › Bestiary), and since Nov 29 the game's monsters draw from them too (src/client/bodies.ts modelFile). Adding
+// one = copy the file there and add a line here. The game's own enemies join the list in the client
+// (src/client/bestiary.ts), so they need no line.
 
 export interface BestiaryVersion {
   id: string;
@@ -70,4 +71,17 @@ export const BESTIARY: BestiaryMonster[] = [
     name: ['Boss de ossos', 'Bone boss'],
     versions: [v('bone_boss', 'tripo', TRIPO), v('bone_boss', 'repainted', REPAINTED)],
   },
+];
+
+// The monsters that left the game on Nov 29 (Fernando: only his modelled ones stay), listed apart in the Bestiary by the
+// model they wore (public/models/<id>.glb); the Acolyte and the Veil Knight wore a hero's figure, which the heroes keep
+export const OLD_MONSTERS: { id: string; name: [pt: string, en: string] }[] = [
+  { id: 'skeleton_warrior', name: ['Soldado e Colosso de Ossos', 'Soldier and Bone Colossus'] },
+  { id: 'skeleton_rogue', name: ['Arqueiro esqueleto', 'Skeleton archer'] },
+  { id: 'skeleton_mage', name: ['Mago sombrio', 'Dark mage'] },
+  { id: 'skeleton_minion', name: ['Lacaio e mini esqueleto', 'Skeleton minion and mini skeleton'] },
+  { id: 'barbarian', name: ['Bruto', 'Brute'] },
+  { id: 'snake', name: ['Cobra', 'Snake'] },
+  { id: 'rat', name: ['Rato', 'Rat'] },
+  { id: 'spider', name: ['Aranha', 'Spider'] },
 ];

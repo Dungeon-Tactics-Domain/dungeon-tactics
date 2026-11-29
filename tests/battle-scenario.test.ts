@@ -18,10 +18,10 @@ describe('1st battle scenario', () => {
     expect(SCENARIOS[s.id]).toBe(s);
   });
 
-  it('has the 4 heroes, the target to protect and the 4 enemy types', () => {
+  it('has the 4 heroes, the target to protect and 3 of the monsters', () => {
     expect(defs('hero')).toEqual(['archer', 'mage', 'rogue', 'warrior']);
     expect(s.spawns.filter((u) => u.def === OBJECTIVE_DEF)).toHaveLength(1);
-    expect([...new Set(defs('enemy'))]).toEqual(['brute', 'dark_mage', 'skeleton_archer', 'soldier']);
+    expect([...new Set(defs('enemy'))]).toEqual(['mimic', 'slime', 'wolf']);
   });
 
   it('each unit spawns on its own tile where one can step', () => {

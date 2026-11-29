@@ -4,7 +4,7 @@
 // the hop on a new speaker is drawn here, still under Reduce motion. One texture per picture, kept until the box goes.
 import { Group, LinearFilter, Mesh, NearestFilter, ShaderMaterial, type Texture, TextureLoader, Vector4 } from 'three';
 import { UNIT_DEFS } from '../../shared/battle/units.ts';
-import { modelOf } from '../markers.ts';
+import { portraitUrl } from '../markers.ts';
 import { faceOf, faceSize } from '../talk.ts';
 import type { Box } from '../ui3d/layout.ts';
 import { QUAD, QUAD_VERT } from '../ui3d/panel.ts';
@@ -75,14 +75,14 @@ export class TalkFace {
       return;
     }
     const f = faceOf(def),
-      model = modelOf(def);
+      pic = portraitUrl(def);
     if (who !== this.who) {
       this.who = who;
       this.born = now;
     }
     if (def !== this.def) {
       this.def = def;
-      const url = f ? `/chars/${f.sheet}` : model ? `/chars/${model}.webp` : '';
+      const url = f ? `/chars/${f.sheet}` : pic; // '' with no rendered portrait (Nov 29)
       this.frames = f?.frames ?? 1;
       const tint = UNIT_DEFS[def]?.tint;
       const [r, g, b] = tint ? hex(tint) : [0, 0, 0];

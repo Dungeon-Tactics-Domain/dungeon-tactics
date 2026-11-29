@@ -69,6 +69,16 @@ const MIGRATIONS: ((s: Saves) => void)[] = [
   },
   // Nov 25: Debug › Models' head size sample gave way to the 3, 4 and 5 heads models (bodies.ts, dt:bodies)
   (s) => s.removeItem('dt:head-scale'),
+  // Nov 29: the repainted bat took over as the default (bodies.ts); a setting saved with the old default, his own bat,
+  // moves to it once, so the bat he sees is the new one until he picks another
+  (s) => {
+    try {
+      const b = JSON.parse(s.getItem('dt:bodies') ?? 'null');
+      if (b?.bat === 'own') s.setItem('dt:bodies', JSON.stringify({ ...b, bat: 'repainted' }));
+    } catch {
+      // a broken setting is rebuilt by parseBodies anyway
+    }
+  },
 ];
 export function migrate(s: Saves) {
   // only a missing count (a browser from before the migrations) reruns them; a negative or garbage count reads as all

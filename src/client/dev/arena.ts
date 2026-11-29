@@ -26,6 +26,6 @@ export const ARENA: Scenario = {
   // one of each side keeps the battle going (the last side standing wins); parked out of the lanes, `add` brings the cast
   spawns: [
     { id: 'a-hero', def: 'warrior', team: 'hero', x: 0, y: 3 },
-    { id: 'a-foe', def: 'soldier', team: 'enemy', x: 11, y: 3 },
+    { id: 'a-foe', def: 'slime', team: 'enemy', x: 11, y: 3 },
   ],
 };

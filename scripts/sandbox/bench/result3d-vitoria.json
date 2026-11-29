@@ -7,7 +7,7 @@
     "h-warrior": { "x": 5, "y": 7, "facing": 2 },
     "h-archer": { "hp": 60 },
     "h-mage": { "hp": 25 },
-    "e-soldier": { "x": 5, "y": 6, "facing": 0, "hp": 37 },
+    "e-soldier": { "x": 5, "y": 6, "facing": 0, "hp": 35 },
     "e-archer": { "remove": true },
     "e-mage": { "remove": true },
     "e-brute": { "remove": true }

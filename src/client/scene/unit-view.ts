@@ -68,7 +68,8 @@ export function makeView(
     own = false;
   const mats: THREE.MeshStandardMaterial[] = [];
   const long = UNIT_DEFS[u.def].halfLength ?? 1,
-    wide = UNIT_DEFS[u.def].halfWidth ?? 1; // the bat's wings spread over 2 cells (Nov 29)
+    wide = UNIT_DEFS[u.def].halfWidth ?? 1, // the bat's wings spread over 2 cells (Nov 29)
+    side = UNIT_DEFS[u.def].size ?? 1; // a square body's cells: Fernando's monsters fill theirs (Nov 29)
   if (gltf) {
     body = prepare(cloneSkinned(gltf.scene));
     if (sexOf(bodies(), u.id, u.def) === 'f') shapeWoman(body); // Debug › Models (bodies.ts), at rest before any clip
@@ -87,9 +88,9 @@ export function makeView(
     const b = new THREE.Box3().setFromObject(body);
     // a lying body (the snake, own rig) is fitted to its length in cells (halfLength: 2 half tiles, one whole tile);
     // a standing one to its height
-    own = gltf.animations.some((c) => c.name.includes('|'));
+    own = isOwnRig(gltf.animations);
     const fit = own
-      ? Math.max(long, wide) / Math.max(b.max.x - b.min.x, b.max.z - b.min.z)
+      ? Math.max(long, wide, side) / Math.max(b.max.x - b.min.x, b.max.z - b.min.z)
       : unitHeight(u.def) / (b.max.y - b.min.y);
     body.scale.setScalar(fit);
     // on a group of its own: the dodge and the tremble set the body's own x and z; an own-rig creature is seated on it
@@ -152,7 +153,7 @@ export function makeView(
     facing: u.facing !== undefined,
   };
   playClip(view, 'Idle');
-  if (own && lay) seat(view, lay, long, wide);
+  if (own && lay) seat(view, lay, long, wide, side);
   return view;
 }
 
@@ -161,7 +162,7 @@ export function makeView(
 // centred on its head's cell): Idle's first frame is measured, shrunk until it fits its cells and centred on them, the
 // tail's cells behind the head's (pathing.ts bodyOf). KayKit units keep their origin: their weapons and cloaks put a
 // box's middle up to 0.34 of a cell forward (measured Nov 25), so centring them would slide them off their feet
-function seat(v: UnitView, lay: THREE.Group, long: number, wide: number) {
+function seat(v: UnitView, lay: THREE.Group, long: number, wide: number, side: number) {
   const posed = () => {
     v.mixer!.update(0);
     v.holder.updateMatrixWorld(true);
@@ -173,7 +174,8 @@ function seat(v: UnitView, lay: THREE.Group, long: number, wide: number) {
   // a wide body (the bat, Nov 29: "ficar maior") grows until its wings fill its cells, as much taller as it is wider
   const grow = wide > 1 ? Infinity : 1,
     tall = 1.2 * unitHeight(v.def) * wide;
-  v.body!.scale.multiplyScalar(Math.min(grow, (0.95 * wide) / s.x, (0.95 * long) / s.z, tall / s.y));
+  const [across, along] = [Math.max(wide, side), Math.max(long, side)];
+  v.body!.scale.multiplyScalar(Math.min(grow, (0.95 * across) / s.x, (0.95 * along) / s.z, tall / s.y));
   const c = posed().getCenter(new THREE.Vector3());
   lay.position.set(-c.x, 0, -c.z - (long - 1) / 2);
 }
@@ -312,22 +314,23 @@ export function sideOrder(bar: THREE.Object3D, camera: THREE.Camera, cover: numb
   tag.position.x = left < cover ? x : -x;
 }
 
-// A model with its own rig (the Quaternius snake and swarm creatures: Blender's `Armature|Action` clip names) has none
-// of the KayKit gestures: each one plays the first of its own clips it has (the bat flies in place of idle and walk);
-// without a Death clip (the snake) unit-events lays the body on its side
+// A model with its own rig (no KayKit `Idle`: the Quaternius `Armature|Rat_Walk`, Fernando's monsters' `bite`, Nov 29)
+// plays, for each gesture, the first of its own clips whose name ends so, never a `_12` twin (the slime hops for a walk,
+// the boss grabs for an attack); without a Death clip (the snake) unit-events lays the body on its side
+export const isOwnRig = (clips: THREE.AnimationClip[]) => clips.length > 0 && !clips.some((c) => c.name === 'Idle');
 const STAND_IN: [RegExp, string[]][] = [
-  [/^Death/, ['Death']],
-  [/^Walking|^Running/, ['Walk', 'Flying']],
-  [/^Hit/, ['Hit', 'Jump']],
-  [/^Jump/, ['Jump', 'Flying']],
-  [/^Idle|^Cheer/, ['Idle', 'Flying']],
-  [/^Combo/, ['Combo', 'Attack']], // the bat's Combo ability: the old bat has no such clip and bites
-  [/./, ['Attack']], // every other gesture is acting
+  [/^Death/, ['death']],
+  [/^Walking|^Running/, ['walk', 'flying', 'hover2', 'hop', 'move']],
+  [/^Hit/, ['hit', 'jump']],
+  [/^Jump/, ['jump', 'flying', 'hop', 'hover2', 'move']],
+  [/^Idle|^Cheer/, ['idle', 'flying', 'hover']],
+  [/^Combo/, ['combo', 'attack', 'bite']], // the Combo ability: the old Quaternius bat has no such clip and bites
+  [/./, ['attack', 'bite', 'grab', 'slam']], // every other gesture is acting
 ];
 export const standIn = (v: UnitView, name: string): THREE.AnimationClip | undefined => {
-  const own = v.clips.filter((c) => c.name.includes('|'));
+  if (!isOwnRig(v.clips)) return undefined;
   for (const k of STAND_IN.find(([re]) => re.test(name))![1]) {
-    const clip = own.find((c) => c.name.endsWith(`_${k}`));
+    const clip = v.clips.find((c) => new RegExp(`(^|_)${k}$`, 'i').test(c.name));
     if (clip) return clip;
   }
   return undefined;

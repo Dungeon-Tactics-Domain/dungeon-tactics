@@ -114,7 +114,7 @@ describe('battle export', () => {
 
   it('the .ts carries the whole battle: sheets, starting CT, bags, sides and the objective', () => {
     let b = placeUnit(blankBattle(blankDoc(6, 6)), { x: 1, y: 1 }, 'warrior', 'hero');
-    b = placeUnit(b, { x: 4, y: 4 }, 'rat', 'enemy');
+    b = placeUnit(b, { x: 4, y: 4 }, 'wolf', 'enemy');
     b = setSheet(b, { x: 1, y: 1 }, { name: 'Bran', speed: 9, items: { head: 'hood' }, abilities: ['strike'], ct: 40 });
     b = {
       ...b,
@@ -198,7 +198,7 @@ describe('parseBattleDoc', () => {
     ['two units on one tile', (v) => v.units.push({ ...v.units[0], id: 'h9' })],
     [
       'a unit inside a big one',
-      (v) => v.units.push({ ...v.units[0], id: 'e9', def: 'colossus', team: 'enemy', x: 0, y: 0 }),
+      (v) => v.units.push({ ...v.units[0], id: 'e9', def: 'bone_boss', team: 'enemy', x: 0, y: 0 }),
     ],
   ];
   for (const [what, spoil] of broken)

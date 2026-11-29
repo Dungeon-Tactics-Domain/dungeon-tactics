@@ -24,7 +24,7 @@ import { placeUnit, removeUnit, setSheet } from '../src/shared/mapedit/units.ts'
 
 const two = (): BattleDoc => {
   const b = placeUnit(blankBattle(blankDoc(6, 6)), { x: 1, y: 1 }, 'warrior', 'hero');
-  return placeUnit(b, { x: 4, y: 4 }, 'rat', 'enemy');
+  return placeUnit(b, { x: 4, y: 4 }, 'wolf', 'enemy');
 };
 const wall = PALETTE.find((e) => e.terrain === 'wall')!;
 
@@ -34,7 +34,7 @@ describe('battle-wide edits keep the draft readable', () => {
     const small = withMap(b, blankDoc(4, 4));
     expect(small.units.map((u) => u.def)).toEqual(['warrior']);
     const walled = withMap(b, paint(blankDoc(6, 6), { x: 1, y: 1 }, wall));
-    expect(walled.units.map((u) => u.def)).toEqual(['rat']);
+    expect(walled.units.map((u) => u.def)).toEqual(['wolf']);
     expect(sound(small) && sound(walled)).toBe(true);
   });
 

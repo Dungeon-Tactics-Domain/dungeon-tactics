@@ -22,7 +22,7 @@ import { placeUnit, setLife, setSheet, unitOn } from '../src/shared/mapedit/unit
 // The battle builder's core (grill, Nov 25): full sheets, CT, bags, objective, who plays, live edit, Developer cast
 const rock = PALETTE.find((e) => e.id === 'rock')!;
 const duel = (map: MapDoc = blankDoc(6, 6)): BattleDoc =>
-  placeUnit(placeUnit(blankBattle(map), { x: 1, y: 1 }, 'warrior', 'hero'), { x: 4, y: 4 }, 'soldier', 'enemy');
+  placeUnit(placeUnit(blankBattle(map), { x: 1, y: 1 }, 'warrior', 'hero'), { x: 4, y: 4 }, 'slime', 'enemy');
 const roundTrip = (d: BattleDoc) => parseBattleDoc(JSON.parse(toJson(d)));
 const withUnit = (d: BattleDoc, i: number, patch: Partial<MapUnit>): BattleDoc => ({
   ...d,

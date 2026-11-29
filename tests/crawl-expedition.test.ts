@@ -170,11 +170,11 @@ describe('crawl expedition', () => {
   });
 
   it('every room draws one of its floor compositions, and over many seeds each of them', () => {
-    // the descent's salas list (lab descida.json): floor 1 teaches, floor 2 joins roles, floor 3 brings the healer
+    // Fernando's monsters only (Nov 29): floor 1 wolves, bats and the slime, floor 2 brings the mimic, floor 3 mixes them
     const lab: Record<number, string[]> = {
-      1: ['Minion patrol', 'Archer and escort', 'Rat nest', 'Spider den', 'Bat flock', 'Snake nest'],
-      2: ['Mage at the rear', 'Knight and archer', 'Lone brute'],
-      3: ['Healing acolyte', 'Veil troop'],
+      1: ['Wolf pack', 'Bat flock', 'Slime and bats'],
+      2: ['Hungry chest', 'Slime and wolf'],
+      3: ['Mimic and wolf', 'Wolves and a bat'],
     };
     const seen: Record<number, Set<string>> = { 1: new Set(), 2: new Set(), 3: new Set() };
     for (let seed = 0; seed < 60; seed++)
@@ -203,7 +203,7 @@ describe('crawl expedition', () => {
     expect(parseExpedition({ ...opened, path: [other, c] })).toBeNull();
   });
 
-  it('gold: each enemy drops within its range, simple undead nothing, the boss 300, a chest 80 to 150', () => {
+  it('gold: each enemy drops within its range, an enemy with no drop nothing, the boss 300, a chest 80 to 150', () => {
     for (let seed = 0; seed < 100; seed++)
       for (const n of expeditionMap(seed)) {
         const gold = nodeGold(n);
@@ -217,7 +217,7 @@ describe('crawl expedition', () => {
         expect(gold).toBeGreaterThanOrEqual(range(0));
         expect(gold).toBeLessThanOrEqual(range(1));
         if (n.boss) expect(gold).toBe(300);
-        if (enemies.every((e) => e === 'minion' || e === 'skeleton_archer')) expect(gold).toBe(0);
+        if (enemies.every((e) => !CRAWL_GOLD[e])) expect(gold).toBe(0);
       }
   });
 

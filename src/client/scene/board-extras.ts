@@ -82,7 +82,7 @@ export function layBody(board: Board, p: Pos, span: number, def?: string): THREE
     mesh.material = board.shaded(mat);
   });
   const b = new THREE.Box3().setFromObject(body);
-  body.scale.setScalar((span * unitHeight('soldier')) / (b.max.y - b.min.y));
+  body.scale.setScalar((span * unitHeight('warrior')) / (b.max.y - b.min.y));
   const clip = [...gltf.animations, ...board.packClips].find((c) => c.name === 'Death_A');
   if (clip) {
     const mixer = new THREE.AnimationMixer(body);

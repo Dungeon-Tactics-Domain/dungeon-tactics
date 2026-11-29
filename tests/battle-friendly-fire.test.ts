@@ -142,7 +142,8 @@ describe('friendly fire (Nov 15)', () => {
       .filter((d) => d.undead && !d.id.includes('½') && !d.id.startsWith('dev-'))
       .map((d) => d.id)
       .sort();
-    expect(undead).toEqual(['colossus', 'mini_skeleton', 'minion', 'skeleton_archer']);
+    // the bone boss in the game; the rest are the old monsters' sheets the tests keep (old-units.ts)
+    expect(undead).toEqual(['bone_boss', 'colossus', 'mini_skeleton', 'minion', 'skeleton_archer']);
     expect(UNIT_DEFS[halfDef('minion')].undead).toBe(true);
     const sc = buildDevScenario({
       map: 'skirmish',

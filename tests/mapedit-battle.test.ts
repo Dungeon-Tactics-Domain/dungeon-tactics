@@ -13,7 +13,7 @@ const rock = PALETTE.find((e) => e.id === 'rock')!;
 describe('battle document units', () => {
   it('places, turns, sets life and removes', () => {
     let d = placeUnit(battle(), { x: 1, y: 1 }, 'warrior', 'hero');
-    d = placeUnit(d, { x: 1, y: 4 }, 'soldier', 'enemy');
+    d = placeUnit(d, { x: 1, y: 4 }, 'slime', 'enemy');
     expect(unitOn(d, { x: 1, y: 1 })).toMatchObject({ def: 'warrior', team: 'hero', facing: 0 }); // faces the soldier, +y
     d = turnUnit(d, { x: 1, y: 1 }, 1);
     expect(unitOn(d, { x: 1, y: 1 })!.facing).toBe(1);
@@ -42,15 +42,15 @@ describe('battle document units', () => {
     const d = blankBattle(paint(blankDoc(4, 4), { x: 0, y: 0 }, rock));
     expect(placeUnit(d, { x: 0, y: 0 }, 'warrior', 'hero')).toBe(d);
     expect(placeUnit(d, { x: 1, y: 1 }, 'nobody', 'hero')).toBe(d);
-    expect(placeUnit(d, { x: 3, y: 3 }, 'colossus', 'enemy')).toBe(d);
+    expect(placeUnit(d, { x: 3, y: 3 }, 'bone_boss', 'enemy')).toBe(d);
     const one = placeUnit(d, { x: 1, y: 1 }, 'warrior', 'hero');
     expect(setLife(one, { x: 1, y: 1 }, 0)).toBe(one);
     expect(setLife(one, { x: 1, y: 1 }, 1000)).toBe(one);
   });
 
   it('finds a big unit from any tile of its square', () => {
-    const d = placeUnit(battle(), { x: 2, y: 2 }, 'colossus', 'enemy');
-    expect(unitOn(d, { x: 3, y: 3 })?.def).toBe('colossus');
+    const d = placeUnit(battle(), { x: 2, y: 2 }, 'bone_boss', 'enemy');
+    expect(unitOn(d, { x: 3, y: 3 })?.def).toBe('bone_boss');
   });
 
   it('undoes a placement with the same history as the map builder', () => {

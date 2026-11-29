@@ -63,7 +63,7 @@ export class ChargeLines {
   setCounters(c: Counters | null) {
     this.counter = this.redraw(this.counter, c?.lines ?? [], 0.03, 0.95, COLOR.counter);
     const mat = this.paint(COLOR.counter);
-    const above = new THREE.Vector3(0, unitHeight('soldier') * 0.6, 0);
+    const above = new THREE.Vector3(0, unitHeight('warrior') * 0.6, 0);
     for (const m of c?.melee ?? []) {
       const a = this.eye(m.from).add(above),
         b = this.eye(m.to).add(above);
@@ -84,7 +84,7 @@ export class ChargeLines {
 
   // eye height over the middle of each square: the melee arrows and a cast spell's line
   private eye(s: Square) {
-    return this.space.squareTop(s.pos, s.size).add(new THREE.Vector3(0, unitHeight('soldier') * 0.7, 0));
+    return this.space.squareTop(s.pos, s.size).add(new THREE.Vector3(0, unitHeight('warrior') * 0.7, 0));
   }
 
   private redraw(old: THREE.Group, lines: ChargeLine[], width: number, opacity: number, color?: string) {

@@ -13,7 +13,7 @@ import {
 import { battleFace } from '../battle-face.ts';
 import { GLYPH_PX, type GlyphKey, glyphPixels } from '../gambit-glyphs.ts';
 import { atlasCell } from '../icons.ts';
-import { modelOf } from '../markers.ts';
+import { portraitUrl } from '../markers.ts';
 import { ATLAS_URL, cellUv } from '../ui3d/atlas.ts';
 import type { Ui3dLayer } from '../ui3d/layer.ts';
 import { pageText, textPx } from '../ui3d/layout.ts';
@@ -189,7 +189,7 @@ export class PageDraw {
   // a unit's painted face on its neutral frame, else the top of its rendered portrait
   private face(def: string, b: Box, frame: Frame) {
     const f = battleFace(def),
-      url = f ? `/chars/${f.sheet}` : `/chars/${modelOf(def)}.webp`,
+      url = f ? `/chars/${f.sheet}` : portraitUrl(def),
       uv = new Vector4(0, 0, f ? 1 / f.frames : 1, 1);
     const sized = (w: number, h: number) => {
       if (!f && h > w) uv.set(0, 1 - w / h, 1, w / h);
@@ -245,14 +245,15 @@ export class PageDraw {
     };
     // one texture per picture; one asked for while its picture still loads is fitted when it lands
     let tex = this.pictures.get(url);
-    if (!tex) {
+    // no rendered portrait (Fernando's monsters, Nov 29): an empty face, not a request for a missing file
+    if (!tex && url) {
       const made = (tex = new TextureLoader().load(url, () => made.dispatchEvent({ type: 'ready' } as never)));
       if (url === ATLAS_URL) made.magFilter = NearestFilter; // pixel art, kept crisp
       this.pictures.set(url, tex);
     }
-    if (tex.image) crop(tex);
-    else tex.addEventListener('ready' as never, () => crop(tex));
-    mat.uniforms.uMap.value = tex;
+    if (tex?.image) crop(tex);
+    else tex?.addEventListener('ready' as never, () => crop(tex!));
+    mat.uniforms.uMap.value = tex ?? null;
     const m = new Mesh(QUAD, mat);
     m.scale.set(b.w, (b.h * frame.s) / frame.sy, 1); // not stretched down with the window (townFrame)
     m.position.set(b.x + b.w / 2, -(b.y + b.h / 2), 0);

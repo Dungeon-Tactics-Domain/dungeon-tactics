@@ -78,11 +78,12 @@ export const CRYPT_HEART: Scenario = {
     { id: 'h-archer', def: 'archer', team: 'hero', x: 6, y: 12 },
     { id: 'h-mage', def: 'mage', team: 'hero', x: 6, y: 13 },
     { id: 'h-rogue', def: 'rogue', team: 'hero', x: 7, y: 11 },
-    { id: 'e-mage', def: 'dark_mage', team: 'enemy', x: 6, y: 0 }, // 1st enemy tile, at the back
-    { id: 'e-soldier', def: 'soldier', team: 'enemy', x: 3, y: 2 }, // the others guard the two bridges
-    { id: 'e-archer', def: 'skeleton_archer', team: 'enemy', x: 5, y: 1 },
+    // Nov 29: the old monsters left the game; each enemy slot keeps its id (sandbox specs), now worn by one of Fernando's monsters
+    { id: 'e-mage', def: 'mimic', team: 'enemy', x: 6, y: 0 }, // 1st enemy tile, at the back
+    { id: 'e-soldier', def: 'slime', team: 'enemy', x: 3, y: 2 }, // the others guard the two bridges
+    { id: 'e-archer', def: 'wolf', team: 'enemy', x: 5, y: 1 },
     // 2nd archer in place of the Brute (Nov 13, standalone Battle only; the campaign puts its own cast on these tiles): with the gap the
     // Rogue AI flew the moat alone and fell on the Brute, 25%; with the archer 60% (with a Soldier, 97%)
-    { id: 'e-archer2', def: 'skeleton_archer', team: 'enemy', x: 8, y: 2 },
+    { id: 'e-archer2', def: 'wolf', team: 'enemy', x: 8, y: 2 },
   ],
 };

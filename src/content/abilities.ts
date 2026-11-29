@@ -231,7 +231,8 @@ export const ABILITY_LIST: AbilityDef[] = [
     accuracy: 70,
     cost: ['stamina', 30],
   }),
-  // Brute
+  // the old Brute's and Colossus's (Nov 29: no game unit uses them since the old monsters left; kept for the tests and
+  // any battle sheet that names them)
   // Shadow wave (Nov 12, Vesper's boss spell in the campaign's final stage): radius 2 area and long charge (6 ticks),
   // so the heroes see the marked area and have time to leave it; initial numbers, measured in stage 5
   A({
@@ -282,5 +283,77 @@ export const ABILITY_LIST: AbilityDef[] = [
     charge: 4,
     panel: true,
     cost: ['stamina', 30],
+  }),
+  // Fernando's modelled monsters (Nov 29), one ability per clip of their models; initial numbers, tuned by playing.
+  // The slime and the wolf combo with the bat's Combo (same stats, each on its own `combo` clip)
+  A({ id: 'bite', name: 'Mordida', en: 'Bite', range: [1, 1], damage: [45, 65], accuracy: 90 }), // wolf and mimic
+  // the slime bursts around itself (`split` clip): every foe beside it
+  A({
+    id: 'slime_split',
+    name: 'Respingo',
+    en: 'Splatter',
+    range: [0, 0],
+    radius: 1,
+    damage: [30, 45],
+    accuracy: 85,
+    cost: ['stamina', 20],
+  }),
+  // the wolf's howl: its pack nearby hits harder for 2 turns (the howler itself is outside its own area)
+  A({
+    id: 'howl',
+    name: 'Uivo',
+    en: 'Howl',
+    range: [0, 0],
+    radius: 2,
+    damage: [0, 0],
+    accuracy: 100,
+    ally: true,
+    buff: { turns: 2, damage: 20 },
+    cost: ['stamina', 15],
+  }),
+  // the mimic springs open from 2 tiles away (`reveal` clip) and bites hard
+  A({
+    id: 'mimic_ambush',
+    name: 'Emboscada',
+    en: 'Ambush',
+    range: [1, 2],
+    damage: [65, 90],
+    accuracy: 85,
+    cost: ['stamina', 25],
+  }),
+  // the mimic's jaws hold the prey: little damage, the Shield bash's stun
+  A({
+    id: 'mimic_grab',
+    name: 'Agarrar',
+    en: 'Grab',
+    range: [1, 1],
+    damage: [25, 35],
+    accuracy: 90,
+    buff: { turns: 1, stun: true, moveShare: -50 },
+    cost: ['stamina', 15],
+  }),
+  // the bone boss: its basic grab (`grab` clip), a slam over an area (`slam`) and a roar around it (`roar`)
+  A({ id: 'bone_claw', name: 'Garra de ossos', en: 'Bone claw', range: [1, 1], damage: [60, 85], accuracy: 90 }),
+  A({
+    id: 'bone_slam',
+    name: 'Esmagar',
+    en: 'Crush',
+    range: [1, 2],
+    radius: 1,
+    damage: [70, 100],
+    accuracy: 85,
+    cost: ['stamina', 30],
+  }),
+  A({
+    id: 'bone_roar',
+    name: 'Rugido',
+    en: 'Roar',
+    range: [0, 0],
+    radius: 2,
+    damage: [20, 30],
+    accuracy: 90,
+    push: 1,
+    buff: { turns: 2, accuracy: -20 },
+    cost: ['stamina', 20],
   }),
 ];

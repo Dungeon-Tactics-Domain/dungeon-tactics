@@ -87,9 +87,10 @@ export const FROST_PASS: Scenario = {
     { id: 'h-archer', def: 'archer', team: 'hero', x: 5, y: 12 },
     { id: 'h-mage', def: 'mage', team: 'hero', x: 6, y: 13 },
     { id: 'h-rogue', def: 'rogue', team: 'hero', x: 7, y: 12 },
-    { id: 'e-soldier', def: 'soldier', team: 'enemy', x: 3, y: 0 },
-    { id: 'e-archer', def: 'skeleton_archer', team: 'enemy', x: 5, y: 0 },
-    { id: 'e-mage', def: 'dark_mage', team: 'enemy', x: 7, y: 0 },
-    { id: 'e-brute', def: 'brute', team: 'enemy', x: 8, y: 1 },
+    // Nov 29: the old monsters left the game; each enemy slot keeps its id (sandbox specs), now worn by one of Fernando's monsters
+    { id: 'e-soldier', def: 'slime', team: 'enemy', x: 3, y: 0 },
+    { id: 'e-archer', def: 'wolf', team: 'enemy', x: 5, y: 0 },
+    { id: 'e-mage', def: 'mimic', team: 'enemy', x: 7, y: 0 },
+    { id: 'e-brute', def: 'wolf', team: 'enemy', x: 8, y: 1 },
   ],
 };

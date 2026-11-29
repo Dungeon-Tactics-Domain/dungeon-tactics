@@ -68,12 +68,18 @@ describe('status window', () => {
 
   // the Nov 15 grill's attributes, from the Mechanics lab's sheet: a weakness shows with its minus sign
   it('enemy: resistances, weaknesses and elements', () => {
-    const rows = Object.fromEntries(unitStatus(initialState(SCENARIOS.skirmish, 1), 'e-mage'));
-    expect(rows).toMatchObject({
-      'Resistência física': '−10%',
-      'Resistência mágica': '+30%',
+    const st = initialState(SCENARIOS.skirmish, 1);
+    // the slime (Nov 29): blows sink into it, spells burn it
+    expect(Object.fromEntries(unitStatus(st, 'e-soldier'))).toMatchObject({
+      'Resistência física': '+30%',
+      'Resistência mágica': '−20%',
       Esquiva: '0%',
-      Elementos: 'sombra +50% · luz −25%',
+    });
+    // the bone boss in the same slot: its elements, a weakness with its minus sign
+    const boss = { ...st, units: st.units.map((u) => (u.id === 'e-soldier' ? { ...u, def: 'bone_boss' } : u)) };
+    expect(Object.fromEntries(unitStatus(boss, 'e-soldier'))).toMatchObject({
+      'Resistência física': '+30%',
+      Elementos: 'sombra +60% · luz −50%',
     });
   });
 

@@ -131,7 +131,7 @@ export const TOWNSFOLK: Townsfolk[] = [
   },
   {
     id: 'smith',
-    def: 'brute',
+    def: 'smith',
     name: 'Hugo',
     pitch: 196,
     home: { x: 5, y: 10 },

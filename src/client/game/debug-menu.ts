@@ -30,7 +30,7 @@ import { pixelGroup } from './options-pixel.ts';
 let shown: Element | undefined; // the panel's window while it is open
 let close = () => {};
 // what Spawn creates, kept between openings so the same monster comes again
-let spawnDef = 'rat';
+let spawnDef = 'slime';
 let spawnTeam: Team = 'enemy';
 
 export function toggleDebug(g: Game) {

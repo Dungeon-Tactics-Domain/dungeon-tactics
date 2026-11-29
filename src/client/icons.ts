@@ -67,7 +67,7 @@ export const UI_ICON = {
   soon: 'pocket-watch', // comes later
 };
 
-// Ability icons (Nov 15, Fernando approved the 32 px set): one 6x5 atlas of 32 px cells, in the order of its .json (abilities,
+// Ability icons (Nov 15, Fernando approved the 32 px set): one 6-column atlas of 32 px cells, in the order of its .json (abilities,
 // then the Move and Wait commands): /ui/fft/atlas-32.png, drawn by the 3D turn list and town pages (ui3d/atlas.ts).
 const ATLAS = [
   'strike',
@@ -99,6 +99,15 @@ const ATLAS = [
   'sand',
   'focus',
   'bat_combo', // Nov 29: the bat's Combo (scripts/assets/ability-icons-nov29.py)
+  // Nov 29: Fernando's monsters (scripts/assets/ability-icons-nov29-monsters.py)
+  'bite',
+  'slime_split',
+  'howl',
+  'mimic_ambush',
+  'mimic_grab',
+  'bone_claw',
+  'bone_slam',
+  'bone_roar',
 ];
 export const ATLAS_COLUMNS = 6;
 // cell of an ability or command in the atlas; null when it has none (a new ability)

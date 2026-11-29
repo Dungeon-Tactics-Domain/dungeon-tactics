@@ -11,27 +11,21 @@ export const CRAWL_PARTY = ['warrior', 'archer', 'mage', 'rogue'];
 
 // one group per room, drawn among those of the room's depth (deeper than the table: the deepest)
 export const CRAWL_GROUPS: RoomGroup[] = [
-  { name: ['Patrulha de lacaios', 'Minion patrol'], depth: 1, enemies: ['minion', 'minion', 'minion'] },
-  { name: ['Arqueiro e escolta', 'Archer and escort'], depth: 1, enemies: ['minion', 'minion', 'skeleton_archer'] },
-  // Nov 20: swarms in place of the mini skeleton nest (Fernando: a swarm that areas are good against): four half-tile
-  // creatures and a minion, the 320 life a room needs at least; more bodies than the lab's 3, so they stay small
-  { name: ['Ninho de ratos', 'Rat nest'], depth: 1, enemies: ['rat', 'rat', 'rat', 'rat', 'minion'] },
-  { name: ['Covil de aranhas', 'Spider den'], depth: 1, enemies: ['spider', 'spider', 'spider', 'spider', 'minion'] },
-  { name: ['Revoada de morcegos', 'Bat flock'], depth: 1, enemies: ['bat', 'bat', 'bat', 'bat', 'minion'] },
-  // Nov 20: two 1x2 snakes with a minion, so Fernando meets the long body on the first floor
-  { name: ['Ninho de cobras', 'Snake nest'], depth: 1, enemies: ['snake', 'snake', 'minion'] },
-  { name: ['Mago na retaguarda', 'Mage at the rear'], depth: 2, enemies: ['soldier', 'dark_mage'] },
-  { name: ['Cavaleiro e arqueiro', 'Knight and archer'], depth: 2, enemies: ['veil_knight', 'skeleton_archer'] },
-  { name: ['Bruto sozinho', 'Lone brute'], depth: 2, enemies: ['brute'] },
-  { name: ['Acólito que cura', 'Healing acolyte'], depth: 3, enemies: ['soldier', 'acolyte'] },
-  { name: ['Tropa do Véu', 'Veil troop'], depth: 3, enemies: ['veil_knight', 'acolyte', 'minion'] },
+  // Nov 29: only Fernando's modelled monsters (slime 300, wolf 180, mimic 260, bat 50 life), still 320 to 510 a room;
+  // not balanced ("talvez mudemos o fluxo do jogo depois"), only so the expedition keeps working
+  { name: ['Matilha', 'Wolf pack'], depth: 1, enemies: ['wolf', 'wolf'] },
+  { name: ['Revoada de morcegos', 'Bat flock'], depth: 1, enemies: ['bat', 'bat', 'bat', 'bat', 'wolf'] },
+  { name: ['Slime e morcegos', 'Slime and bats'], depth: 1, enemies: ['slime', 'bat', 'bat'] },
+  { name: ['Baú faminto', 'Hungry chest'], depth: 2, enemies: ['mimic', 'bat', 'bat'] },
+  { name: ['Slime e lobo', 'Slime and wolf'], depth: 2, enemies: ['slime', 'wolf'] },
+  { name: ['Mímico e lobo', 'Mimic and wolf'], depth: 3, enemies: ['mimic', 'wolf'] },
+  { name: ['Lobos e morcego', 'Wolves and a bat'], depth: 3, enemies: ['wolf', 'wolf', 'bat'] },
 ];
-// the boss room, once at the end of the expedition: the Colossus (2x2, does not walk) and one minion, 184 life (920 since
-// the x5) (Fernando, Nov 15: one boss, at the end of the expedition, with the Colossus and one minion), about 14 hero turns
-// plus 2 or 3 to walk in (the lab's descida.json: with two minions on the bigger room it ran past 18)
+// the boss room, once at the end of the expedition (Fernando, Nov 15): since Nov 29 the bone boss (2x2, walks) and two
+// bats, 860 life, about the Colossus room's 800
 export const CRAWL_BOSS: Omit<RoomGroup, 'depth'> = {
-  name: ['Colosso de Ossos', 'Bone Colossus'],
-  enemies: ['colossus', 'minion'],
+  name: ['Boss de ossos', 'Bone boss'],
+  enemies: ['bone_boss', 'bat', 'bat'],
 };
 
 // Look only: the floor by height level, the obstacles, the border and the road of each place, all drawn on the smooth
@@ -106,10 +100,6 @@ export const CRAWL_RUN = {
 // Gold each enemy of a won room drops (Fernando's gold grill, Nov 15: only those it makes sense to carry; simple undead
 // drop none). Ranges from the Mechanics lab's equipamento.json drop table; an enemy missing here drops no gold
 export const CRAWL_GOLD: Record<string, [number, number]> = {
-  soldier: [30, 50],
-  dark_mage: [40, 60],
-  acolyte: [40, 60],
-  veil_knight: [60, 90],
-  brute: [50, 80],
-  colossus: [300, 300],
+  mimic: [60, 90], // a chest, Nov 29: the old Veil Knight's drop
+  bone_boss: [300, 300], // the Colossus's
 };

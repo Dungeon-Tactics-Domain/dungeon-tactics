@@ -47,7 +47,7 @@ const LOOKS: Record<string, AbilityLook> = {
   gust: { clip: 'Ranged_Magic_Shoot', charge: MAGIC_CHARGE, fx: 'wind' },
   heal: { clip: 'Ranged_Magic_Raise', charge: MAGIC_CHARGE, fx: 'heal' },
   stab: { clip: 'Melee_1H_Attack_Stab', fx: 'stab' },
-  bat_combo: { clip: 'Combo', fx: 'stab' }, // the own bat's clip (standIn); the old bat bites instead
+  bat_combo: { clip: 'Combo', fx: 'stab' }, // each monster's `combo` clip (standIn); the old bat bites instead
   throwing_knife: { clip: 'Throw', fx: 'knife' },
   trip: { clip: 'Unarmed_Melee_Attack_Kick', fx: 'impact' },
   deathblow: { clip: 'Melee_1H_Attack_Slice_Diagonal', fx: 'heavy' },
@@ -56,6 +56,15 @@ const LOOKS: Record<string, AbilityLook> = {
   lance: { clip: 'Melee_1H_Attack_Stab', fx: 'stab' },
   sweep: { clip: '2H_Melee_Attack_Spin', fx: 'impact' },
   lance_jump: { clip: 'Melee_2H_Attack_Chop', charge: 'Jump_Idle', fx: 'heavy' }, // charges "in the air" and lands with the strike
+  // Fernando's monsters (Nov 29): each ability plays its own clip of their models (unit-view.ts standIn for the rest)
+  bite: { clip: 'bite', fx: 'stab' },
+  slime_split: { clip: 'split', fx: 'spin' },
+  howl: { clip: 'howl', fx: 'buff' },
+  mimic_ambush: { clip: 'reveal', fx: 'heavy' },
+  mimic_grab: { clip: 'bite', fx: 'impact' },
+  bone_claw: { clip: 'grab', fx: 'heavy' },
+  bone_slam: { clip: 'slam', fx: 'blast' },
+  bone_roar: { clip: 'roar', fx: 'debuff' },
 };
 export const lookOf = (id: string): AbilityLook => LOOKS[id] ?? LOOKS.strike;
 

@@ -1,12 +1,12 @@
 // Debug › Bestiary (Fernando, Nov 29): what the 3D model viewer lists and what it picks. Pure: the list merges the
 // game's own enemies (live: the crawl tables and the models they wear) with the placeholder versions of
 // src/content/bestiary.ts; the viewer (game/bestiary-view.ts) only draws it.
-import type { BestiaryMonster } from '../content/bestiary.ts';
+import { type BestiaryMonster, OLD_MONSTERS } from '../content/bestiary.ts';
 import { CRAWL_BOSS, CRAWL_GROUPS } from '../content/crawl/rooms.ts';
 import { ABILITIES } from '../shared/battle/abilities.ts';
 import { SUB } from '../shared/battle/half.ts';
 import { bodyMetres, dodgeOf, UNIT_DEFS } from '../shared/battle/units.ts';
-import { BATS, HEADS, modelFile } from './bodies.ts';
+import { BATS, batName, HEADS, modelFile } from './bodies.ts';
 import { abilityName, LOCALE, t, unitName } from './i18n.ts';
 import { modelOf } from './markers.ts';
 
@@ -21,31 +21,36 @@ export interface Entry {
   name: string;
   versions: Version[];
   def?: string; // the first game unit wearing the model: a game enemy has a sheet, a bestiary-only model none
+  old?: true; // a monster that left the game (Nov 29), listed in its own group
 }
 
-// how a game model file reads in the picker: the bat's two, the humanoids' height in heads (bodies.ts)
-const fileName = (file: string) =>
-  file === 'bat_own'
-    ? t('Novo', 'New')
-    : file === 'bat'
-      ? t('Antigo (Quaternius)', 'Old (Quaternius)')
-      : /_(\d)h$/.test(file)
-        ? t(`${file.slice(-2, -1)} cabeças`, `${file.slice(-2, -1)} heads`)
-        : t('Do jogo', 'In game');
+// how a game model file reads in the picker: the bat's three (bodies.ts), the humanoids' height in heads
+const fileName = (file: string) => {
+  const bat = BATS.find((b) => modelFile('bat', 2, b) === file);
+  return bat
+    ? batName(bat)
+    : /_(\d)h$/.test(file)
+      ? t(`${file.slice(-2, -1)} cabeças`, `${file.slice(-2, -1)} heads`)
+      : t('Do jogo', 'In game');
+};
+// each file a model may draw from: every bat, every height
+const filesOf = (model: string): Version[] =>
+  [...new Set([...BATS.map((b) => modelFile(model, 2, b)), ...HEADS.map((h) => modelFile(model, h))])].map((f) => ({
+    id: f,
+    name: fileName(f),
+    file: `models/${f}.glb`,
+  }));
 
-// every enemy an expedition can meet, one entry per model, each file it may draw from as a version
+// every enemy an expedition can meet, one entry per model, each file it may draw from as a version; then the monsters
+// that left the game (Nov 29), by the model they wore
 export function gameMonsters(): Entry[] {
   const defs = [...CRAWL_GROUPS.flatMap((g) => g.enemies), ...CRAWL_BOSS.enemies];
   const byModel = new Map<string, string>(); // model -> the first unit wearing it, for the name
   for (const d of defs) if (modelOf(d) && !byModel.has(modelOf(d))) byModel.set(modelOf(d), d);
-  return [...byModel].map(([model, def]) => ({
-    id: model,
-    name: unitName(def),
-    def,
-    versions: [...new Set([...BATS.map((b) => modelFile(model, 2, b)), ...HEADS.map((h) => modelFile(model, h))])].map(
-      (f) => ({ id: f, name: fileName(f), file: `models/${f}.glb` }),
-    ),
-  }));
+  return [
+    ...[...byModel].map(([model, def]) => ({ id: model, name: unitName(def), def, versions: filesOf(model) })),
+    ...OLD_MONSTERS.map((m): Entry => ({ id: m.id, name: t(...m.name), old: true, versions: filesOf(m.id) })),
+  ];
 }
 
 // the game's list first; a placeholder monster with a game model's id adds its versions to that entry, the rest follow
@@ -54,7 +59,8 @@ export function catalogue(game: Entry[], extra: BestiaryMonster[]): Entry[] {
   for (const m of extra) {
     const versions = m.versions.map((v) => ({ ...v, name: t(...v.name) }));
     const same = out.find((e) => e.id === m.id);
-    if (same) same.versions.push(...versions);
+    // a game monster already draws from one of its files (Nov 29): that file stays once, as the game's
+    if (same) same.versions.push(...versions.filter((v) => !same.versions.some((w) => w.file === v.file)));
     else out.push({ id: m.id, name: t(...m.name), versions });
   }
   return out;

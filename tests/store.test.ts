@@ -23,7 +23,7 @@ describe('save migration', () => {
       'dt:party': '{"deployed":[]}',
       'dt:chest': '{"gold":150}',
       'dt:lang': 'en',
-      'dt:migrated': '6',
+      'dt:migrated': '7',
       // the progress kept becomes save slot 1 (saves.ts)
       'dt:saves': JSON.stringify({
         active: 1,
@@ -69,7 +69,7 @@ describe('campaign saves', () => {
     });
     migrate(s);
     expect([...s.m.keys()].sort()).toEqual(['dt:migrated', 'dt:party', 'dt:saves']);
-    expect(s.m.get('dt:migrated')).toBe('6');
+    expect(s.m.get('dt:migrated')).toBe('7');
   });
 });
 
@@ -85,6 +85,20 @@ describe('life x5 (Nov 15)', () => {
     });
     migrate(s);
     expect([...s.m.keys()].sort()).toEqual(['dt:battles', 'dt:migrated', 'dt:party']);
+  });
+});
+
+describe('repainted bat (Nov 29)', () => {
+  it('moves a saved old default bat to the repainted one once, keeps any other pick, and survives a broken setting', () => {
+    const own = saves({ 'dt:migrated': '6', 'dt:bodies': '{"heads":4,"bat":"own"}' });
+    migrate(own);
+    expect(JSON.parse(own.m.get('dt:bodies')!)).toEqual({ heads: 4, bat: 'repainted' });
+    const quaternius = saves({ 'dt:migrated': '6', 'dt:bodies': '{"bat":"quaternius"}' });
+    migrate(quaternius);
+    expect(quaternius.m.get('dt:bodies')).toBe('{"bat":"quaternius"}');
+    const broken = saves({ 'dt:migrated': '6', 'dt:bodies': '{' });
+    migrate(broken);
+    expect([broken.m.get('dt:bodies'), broken.m.get('dt:migrated')]).toEqual(['{', '7']);
   });
 });
 

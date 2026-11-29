@@ -2,6 +2,7 @@
 // character's body, a man (the model as it is) or a woman, saved per player (dt:bodies) and read when a battle loads.
 // Pure: which file a model draws from and which body a unit wears.
 import { baseDef } from '../shared/battle/units.ts';
+import { t } from './i18n.ts';
 import { modelOf } from './markers.ts';
 import { store } from './store.ts';
 
@@ -9,7 +10,9 @@ const KEY = 'dt:bodies';
 export const HEADS = [2, 3, 4, 5] as const; // 2 is KayKit's own figure; 3 to 5 are scripts/assets/four-heads.mjs
 export type Heads = (typeof HEADS)[number];
 export type Sex = 'f' | 'm';
-export const BATS = ['own', 'quaternius'] as const; // Fernando, Nov 29: his own bat by default, a key back to the old one
+// Fernando, Nov 29: the bestiary's repainted bat by default ("só o mímico usa o Hi3D, o resto pode ser a repintada"), his
+// own Combo bat and the old Quaternius one still a key away
+export const BATS = ['repainted', 'own', 'quaternius'] as const;
 export type Bat = (typeof BATS)[number];
 export interface Bodies {
   heads: Heads;
@@ -35,7 +38,7 @@ export function parseBodies(v: unknown): Bodies {
       .filter(([id, s]) => ID.test(id) && (s === 'f' || s === 'm'))
       .slice(0, MAX_SEX),
   ) as Record<string, Sex>;
-  const bat = BATS.find((b) => b === o.bat) ?? 'own';
+  const bat = BATS.find((b) => b === o.bat) ?? 'repainted';
   return { heads, sex, bat };
 }
 
@@ -46,10 +49,28 @@ export function setBodies(b: Bodies) {
   store.set(KEY, JSON.stringify(saved));
 }
 
+// Fernando's monsters draw from their Debug › Bestiary file, never a copy (Nov 29): the mimic its Hi3D new rig, the
+// others the repainted one
+const BESTIARY_FILE: Record<string, string> = {
+  slime: 'bestiary/slime/repainted',
+  wolf: 'bestiary/wolf/repainted',
+  mimic: 'bestiary/mimic/hi3d_rig',
+  bone_boss: 'bestiary/bone_boss/repainted',
+};
+const BAT_FILE: Record<Bat, string> = { repainted: 'bestiary/bat/repainted', own: 'bat_own', quaternius: 'bat' };
+// each bat as Debug › Models and the Bestiary name it
+export const batName = (b: Bat) =>
+  b === 'repainted'
+    ? t('Repintado', 'Repainted')
+    : b === 'own'
+      ? t('Próprio (Combo)', 'Own (Combo)')
+      : t('Antigo (Quaternius)', 'Old (Quaternius)');
 // the file a model draws from at this height: the stock one at 2 heads and for anything outside the 10 humanoids; the
 // bat from the one picked
 export const modelFile = (model: string, heads: Heads = saved.heads, bat: Bat = saved.bat) =>
-  model === 'bat' && bat === 'own' ? 'bat_own' : heads > 2 && HUMANOIDS.has(model) ? `${model}_${heads}h` : model;
+  model === 'bat'
+    ? BAT_FILE[bat]
+    : (BESTIARY_FILE[model] ?? (heads > 2 && HUMANOIDS.has(model) ? `${model}_${heads}h` : model));
 
 // a sex only for the living humanoids: the skeletons and the creatures keep their model's body
 export const hasSex = (def: string) => LIVING.includes(modelOf(def));

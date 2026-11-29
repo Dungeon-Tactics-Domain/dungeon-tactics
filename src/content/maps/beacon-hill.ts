@@ -131,9 +131,10 @@ export const BEACON_HILL: Scenario = {
     { id: 'h-archer', def: 'archer', team: 'hero', x: 3, y: 16 },
     { id: 'h-mage', def: 'mage', team: 'hero', x: 1, y: 16 },
     { id: 'h-rogue', def: 'rogue', team: 'hero', x: 5, y: 15 },
-    { id: 'e-soldier', def: 'soldier', team: 'enemy', x: 14, y: 4 },
-    { id: 'e-archer', def: 'skeleton_archer', team: 'enemy', x: 16, y: 2 },
-    { id: 'e-mage', def: 'dark_mage', team: 'enemy', x: 17, y: 3 },
-    { id: 'e-brute', def: 'brute', team: 'enemy', x: 15, y: 5 },
+    // Nov 29: the old monsters left the game; each enemy slot keeps its id (sandbox specs), now worn by one of Fernando's monsters
+    { id: 'e-soldier', def: 'slime', team: 'enemy', x: 14, y: 4 },
+    { id: 'e-archer', def: 'wolf', team: 'enemy', x: 16, y: 2 },
+    { id: 'e-mage', def: 'mimic', team: 'enemy', x: 17, y: 3 },
+    { id: 'e-brute', def: 'wolf', team: 'enemy', x: 15, y: 5 },
   ],
 };

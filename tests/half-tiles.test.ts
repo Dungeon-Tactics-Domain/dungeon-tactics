@@ -13,6 +13,7 @@ import {
   FACING,
   type Grid,
   posKey,
+  standH,
   subOf,
   type Tile,
   tileAt,
@@ -347,7 +348,9 @@ describe('half tiles: where a token may stop', () => {
   // over a ledge). A stop's 4 cells are the same ground; between tiles, no ramp cell under it
   const even = (g: Grid, p: Pos) => {
     const ts = cellsOf(p, 2).map((c) => tileAt(g, c));
-    const kind = (t: Tile) => `${t.h},${t.depth ?? 0},${!!t.spikes},${t.terrain}`;
+    // shallow water stands like dry ground (Nov 14, restsOn): only deep water parts a stop, as in the engine; Nov 29: the
+    // wolf's 6 tiles were the first spawn to reach a shallow bank on ash_wood and frost_pass
+    const kind = (t: Tile) => `${t.h},${standH(t)},${!!t.spikes},${t.terrain}`;
     return ts.every((t) => kind(t) === kind(ts[0]) && (!t.ramp || (p.x % 2 === 0 && p.y % 2 === 0)));
   };
   for (const map of MAPS) {

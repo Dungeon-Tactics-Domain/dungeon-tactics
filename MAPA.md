@@ -100,7 +100,7 @@ parseGrid and withRamps (grid.ts).
 - `src/content/gambits.ts` — gambit conditions, stances, list sizes and each class's preset; played by src/shared/battle/gambit-turn.ts.
 - `src/content/map-palette.ts` — the map builder's palette (PALETTE, PLAIN_GROUND): every tile kind the maps and crawl themes use, with its terrain.
 - `src/content/party.ts` — party classes (JOBS), the 4 story members and the recruit names in order; rules in src/client/group.ts.
-- `src/content/bestiary.ts` — Debug › Bestiary's placeholder monsters (BESTIARY): each generation method's GLB in public/models/bestiary, shown with the internal-placeholder seal; merged with the game's enemies by src/client/bestiary.ts.
+- `src/content/bestiary.ts` — Debug › Bestiary's placeholder monsters (BESTIARY): each generation method's GLB in public/models/bestiary, shown with the internal-placeholder seal; merged with the game's enemies by src/client/bestiary.ts; OLD_MONSTERS, the models of the monsters that left the game on Nov 29.
 - `src/content/faces.json` — painted face sheets for the dialogue box and the battle HUD.
 - `src/content/crawl/rooms.ts` — crawl party, enemy groups by depth, the boss group, room themes, the expedition numbers (CRAWL_RUN) and the gold drops (CRAWL_GOLD); read by generateRoom (src/shared/crawl/generate.ts) and expeditionMap and winRoom (expedition.ts).
 - `src/content/crawl/town.ts` — the walkable town map (TOWN), its places and doors, the start, the Guild spots and the townsfolk with their rumours; rules in src/client/town-map.ts, walking in src/client/game/town.ts.
@@ -138,7 +138,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/menu-state.ts` — whether the command menu and "Execute?" show (menuUp) and what a tap on an empty tile, the hero, its sheet, another unit or a turn card does to it; pure.
 - `src/client/unit-peek.ts` — another unit's look-only mini menu (Status, Abilities, Show range) in the notice window.
 - `src/client/command.ts` — FFT command menu (Move, Abilities, Wait, Status) and the turn screens: which one shows, what each key leads to and where Cancel goes back to.
-- `src/client/bestiary.ts` — Debug › Bestiary's list and picks: the game's enemies by model with each file as a version (gameMonsters), the placeholders merged in (catalogue), clips with their 12 fps twins (clipRows, clipLabel), the picker, the measured model facts (factRows, differs) and the game sheet in half tiles (sheetFacts); pure.
+- `src/client/bestiary.ts` — Debug › Bestiary's list and picks: the game's enemies by model with each file as a version, then the old monsters (gameMonsters), the placeholders merged in (catalogue), clips with their 12 fps twins (clipRows, clipLabel), the picker, the measured model facts (factRows, differs) and the game sheet in half tiles (sheetFacts); pure.
 - `src/client/gambits.ts` — each member's Auto switch and gambit lists (dt:gambit) and their parse; pure.
 - `src/client/gambit-store.ts` — reads and writes the saved gambits.
 - `src/client/auto-turn.ts` — the Auto heroes of one battle: who plays by gambit, which turn the player keeps and the line that says what a turn did, with the battle's history of them; pure.
@@ -178,7 +178,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/glyphs.ts` — the key hints' one table (action, key, pad button), the controller's family by its id (familyOf) and what the hints show by the Options and the input last used (shownFor, capsOf, hintLine); pure.
 - `src/client/glyph-art.ts` — a key cap or a pad button drawn on a canvas in the game's style (capCanvas), from the proportions and colours of glyph-art.json.
 - `src/client/key-hints.ts` — the key hints' live state (dt:glyphs, the input last used, padSeen) and the HTML hint that redraws itself (hint, live, liveText); the Tutorial (dt:tutorial) and Key and button hints (dt:hints) options.
-- `src/client/markers.ts` — unit heights and marker heights above them (ring, bar, cursor) and the model of each sheet.
+- `src/client/markers.ts` — unit heights and marker heights above them (ring, bar, cursor) and the model of each sheet (MODEL: the heroes, the smith and Fernando's monsters).
 - `src/client/water-levels.ts` — water surface and wading heights for drawing.
 - `src/client/away.ts` — the game left in the background is paused: the first frame back drops the time away (awayFactor).
 - `src/client/timing.ts` — turn-flow timings in one place and the speed-up.
@@ -284,7 +284,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/hud-tools.ts` — gearButtons and CornerButtons: the gear (Options), ↺ ↻ and Undo on the screen, battle and town (no ☰ menu since Nov 18 night).
 - `src/client/screen-buttons.ts` — touchDevice(), the one "is a finger pointing" test (also the town's walk line and pad), and the Undo and camera buttons switch: on for a finger, off on a PC, kept by Options (dt:screen-buttons).
 - `src/client/shot-debug.ts` — the shot rules' saved settings (dt:shot-rules): parseShotRules, setShotRules and applySavedShotRules at boot.
-- `src/client/bodies.ts` — Debug › Models' saved settings (dt:bodies): height in heads, man or woman per unit id, which bat (parseBodies), the file a model draws from (modelFile) and each class's default sex.
+- `src/client/bodies.ts` — Debug › Models' saved settings (dt:bodies): height in heads, man or woman per unit id, which bat (parseBodies; repainted, his own or Quaternius, batName), the file a model draws from (modelFile; his monsters from public/models/bestiary, BESTIARY_FILE) and each class's default sex.
 - `src/client/status-window.ts` — statusWindow(): the battle's Status window (a unit's sheet), drawn by the 3D look (window3d/status3d.ts); unitSheet fills it.
 - `src/client/portrait.ts` — the rendered KayKit portrait of a unit, for units without a painted face.
 - `src/client/dialog.ts` — dialog(), choice(), slider() and the window rows; focus, Esc and inert background.
@@ -347,7 +347,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/game/bestiary-view.ts` — Debug › Bestiary: the window (monster list, version tabs or A/B pickers, stage, playback bar, clip list, game sheet, footer hints) and its keys, LB/RB and PgUp/PgDn switching the monster.
 - `src/client/game/debug-battle.ts` — Debug › Battle builder: open it with this battle's map and starting units, and from a battle its Play opened, back to it and the live map edit on and off.
 - `src/client/game/debug-builder.ts` — Debug › Map builder: open the builder on this battle's map or a blank 8, 12 or 16 square one, and back to the builder from a battle its Play opened.
-- `src/client/game/debug-bodies.ts` — Debug › Models: height (2 to 5 heads), the new or the old bat, and man or woman per living humanoid of the battle; a change saves and reloads the battle where it stands.
+- `src/client/game/debug-bodies.ts` — Debug › Models: height (2 to 5 heads), which of the three bats, and man or woman per living humanoid of the battle; a change saves and reloads the battle where it stands.
 - `src/client/game/debug-shot.ts` — Debug › Shot rules: its category and rows (launch range, visible parts, chance by cover, cover weight, humanoid and quadruped launch ranges).
 - `src/client/game/expedition-map.ts` — the expedition map: the descent as a chart of places, the picked place's box, the travel commands, the party's state, Information and the chest window.
 - `src/client/game/room-end.ts` — what follows an expedition room: settling the save, then the result board.
@@ -367,7 +367,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/scene/board-extras.ts` — board dressing outside the rules: edge sides, caravan bodies, dotted border, crypt stairs, rocks and tufts.
 - `src/client/scene/tree-crowns.ts` — TreeCrowns: forest-tile trees, their crowns cut by see-through.ts.
 - `src/client/scene/units.ts` — Units: keeps each unit's drawing where the state says, the shake, hit-stop and slow-motion clocks, picking and the town walk.
-- `src/client/scene/unit-view.ts` — one unit's drawing: model with its own materials, own-rig creatures seated by their posed body, ring, facing arrow, health bar with the turn-order number, clips, flash and glow.
+- `src/client/scene/unit-view.ts` — one unit's drawing: model with its own materials, own-rig creatures seated by their posed body (a big one on its whole square) and their clips matched by name (standIn), ring, facing arrow, health bar with the turn-order number, clips, flash and glow.
 - `src/client/scene/body-shape.ts` — shapeWoman: the woman's body (hips, waist, bust, slimmer arms) written on one unit's own copy of its model at rest, bones untouched.
 - `src/client/scene/unit-events.ts` — playEvents: plays the battle events on the units in sequence (strike, a shot flying its traceShot path, miss, heal, charge, death).
 - `src/client/scene/unit-moves.ts` — the battle walk with its jumps, and the push with its gravity fall off a drop.
@@ -403,6 +403,6 @@ parseGrid and withRamps (grid.ts).
 ## Other folders
 
 - `scripts/` — battle-sim.ts (optional AI vs AI simulator), crawl-sheet.ts (crawl room screenshots), smoke.mjs and smoke-game.mjs (headless checks), sandbox.mjs and sandbox/ (scene specs and clips), portraits.mjs, slim-character.mjs, lib/ (browser launcher), assets/ (icon, texture, face and model generators; four-heads.mjs builds the 3, 4 and 5 heads models, bat-own.mjs our own bat), music/ (track generators).
-- `tests/` — Vitest: one `<area>-<topic>.test.ts` per rule or pure client module, battle-helpers.ts for shared setup, setup.ts for the environment; architecture.test.ts and map.test.ts check the source tree itself.
+- `tests/` — Vitest: one `<area>-<topic>.test.ts` per rule or pure client module, battle-helpers.ts for shared setup, setup.ts for the environment, old-units.ts for the old monsters' sheets the engine tests use; architecture.test.ts and map.test.ts check the source tree itself.
 - `docs/` — game-design/README.md (index and what each lab touches), design spec, pillars, party and towns design, FFT/Tactics Ogre references, design system, decisions log, assets index.
 - `assets/` — source packs (KayKit, sounds); not shipped.
