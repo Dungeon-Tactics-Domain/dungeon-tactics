@@ -306,6 +306,7 @@ const STAND_IN: [RegExp, string[]][] = [
   [/^Hit/, ['Hit', 'Jump']],
   [/^Jump/, ['Jump', 'Flying']],
   [/^Idle|^Cheer/, ['Idle', 'Flying']],
+  [/^Combo/, ['Combo', 'Attack']], // the bat's Combo ability: the old bat has no such clip and bites
   [/./, ['Attack']], // every other gesture is acting
 ];
 export const standIn = (v: UnitView, name: string): THREE.AnimationClip | undefined => {

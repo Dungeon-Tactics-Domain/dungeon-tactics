@@ -236,7 +236,7 @@ export const UNIT_LIST: UnitDef[] = [
     jump: 4,
     halfSize: 1,
     swarm: true,
-    abilities: ['stab', 'gust'],
+    abilities: ['stab', 'gust', 'bat_combo'],
     vars: { stamina: 30, mana: 30 },
     regen: { stamina: 5, mana: 3 },
     dodge: 15,

@@ -6,7 +6,8 @@ import { NodeIO } from '@gltf-transform/core';
 import { prune } from '@gltf-transform/functions';
 
 const SOURCE = process.argv[2] ?? 'C:/Tools/ia-rocha/morcego-rig/saida/morcego_repintado.glb';
-const KEEP = { hover: 'Flying', bite: 'Attack', hit: 'Hit', death: 'Death' }; // the 12 fps copies and hover2 go
+// combo (Nov 29): two bites and a stomp, the gesture of the bat's Combo ability (fx.ts LOOKS); the 12 fps copies and hover2 go
+const KEEP = { hover: 'Flying', bite: 'Attack', combo: 'Combo', hit: 'Hit', death: 'Death' };
 const io = new NodeIO();
 const doc = await io.read(SOURCE);
 for (const a of doc.getRoot().listAnimations()) {
@@ -18,7 +19,7 @@ const left = doc
   .getRoot()
   .listAnimations()
   .map((a) => a.getName());
-if (left.length !== 4) throw new Error(`expected 4 clips, got ${left.join(', ')}: did the source change?`);
+if (left.length !== 5) throw new Error(`expected 5 clips, got ${left.join(', ')}: did the source change?`);
 await doc.transform(prune());
 await io.write('public/models/bat_own.glb', doc);
 console.log('public/models/bat_own.glb', left.join(', '));

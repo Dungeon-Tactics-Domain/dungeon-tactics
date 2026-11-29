@@ -188,6 +188,17 @@ export const ABILITY_LIST: AbilityDef[] = [
   }), // like Cure
   // Rogue
   A({ id: 'stab', name: 'Facada', en: 'Stab', range: [1, 1], damage: [45, 60], accuracy: 95 }),
+  // the bat's Combo (Fernando, Nov 29: "skill nova do morcego", two bites and a stomp on his own clip): a stronger bite
+  // once every few turns (30 stamina, 5 back a turn); initial numbers, tuned by playing
+  A({
+    id: 'bat_combo',
+    name: 'Combo',
+    en: 'Combo',
+    range: [1, 1],
+    damage: [60, 85],
+    accuracy: 85,
+    cost: ['stamina', 20],
+  }),
   A({
     id: 'throwing_knife',
     name: 'Faca arremessada',

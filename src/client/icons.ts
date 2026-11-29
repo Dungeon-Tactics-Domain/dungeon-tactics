@@ -98,6 +98,7 @@ const ATLAS = [
   'shove',
   'sand',
   'focus',
+  'bat_combo', // Nov 29: the bat's Combo (scripts/assets/ability-icons-nov29.py)
 ];
 export const ATLAS_COLUMNS = 6;
 // cell of an ability or command in the atlas; null when it has none (a new ability)

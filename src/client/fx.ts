@@ -47,6 +47,7 @@ const LOOKS: Record<string, AbilityLook> = {
   gust: { clip: 'Ranged_Magic_Shoot', charge: MAGIC_CHARGE, fx: 'wind' },
   heal: { clip: 'Ranged_Magic_Raise', charge: MAGIC_CHARGE, fx: 'heal' },
   stab: { clip: 'Melee_1H_Attack_Stab', fx: 'stab' },
+  bat_combo: { clip: 'Combo', fx: 'stab' }, // the own bat's clip (standIn); the old bat bites instead
   throwing_knife: { clip: 'Throw', fx: 'knife' },
   trip: { clip: 'Unarmed_Melee_Attack_Kick', fx: 'impact' },
   deathblow: { clip: 'Melee_1H_Attack_Slice_Diagonal', fx: 'heavy' },
