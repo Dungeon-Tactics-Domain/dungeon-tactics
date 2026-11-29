@@ -14,7 +14,7 @@ How the Dungeon Tactics interface is built: tokens, pieces, states, input and co
 - A new screen is built from the pieces below. Something missing: first one more parameter on the piece; a new piece only if that does not fit, recorded here.
 - Colour is never the only cue: always text, a drawing or a mark with it (✓, ▶, stripes).
 - All text through `t('pt', 'en')`.
-- Web on PC first, and phone and tablet are also a priority (Fernando, Nov 16, after the tablet could not be played). Screens: 1280×720 and 1920×1080 first, wider screens in section 10. Section 8 holds the touch rules and marks what holds today and what is still a target; new and changed interface follows them, and no change may break what section 8 marks as holding today. Decided Nov 16: the Back button in battle beside the menu button, a "Rotate your phone" notice on portrait phones under 600 px, the fps counter off by default, a Skip button on the dialogue box.
+- Web on PC first; no phone or tablet work for now (Fernando, Nov 28; before that, from Nov 16, they were also a priority). Screens: 1280×720 and 1920×1080 first, wider screens in section 10. Section 8 holds the touch rules and marks what holds today and what is still a target; they wait while mobile work is paused, but no change may break what section 8 marks as holding today. Decided Nov 16: the Back button in battle beside the menu button, a "Rotate your phone" notice on portrait phones under 600 px, the fps counter off by default, a Skip button on the dialogue box.
 - Accessibility (section 9) and wide screens (section 10) come after the dated sections 5 to 7.
 
 ## 1. Tokens
@@ -441,6 +441,8 @@ Not checked:
 ## 8. Touch and mobile rules (Nov 16)
 
 Written on Nov 16 from the touch audit (headless Chrome with touch emulated, `isMobile` and `hasTouch`, at 820×1180, 1180×820 and 390×844 on master `1c63faf`; every flow driven with taps only; details in `_notas/auditoria/D-toque-mobile.md`, outside git). Fernando reported that the tablet could not be played. Fernando's decision (Nov 16): phone and tablet are also a priority, so these rules apply to every new or changed screen. Each rule says **Holds today**, **Holds in part** or **Target**; a rule's breaks are its debt until fixed. Rules 1 to 9 were rechecked against master `62314ea` on Nov 16 (what was measured and what only read from code is marked on each).
+
+**Nov 28 (Fernando):** no phone or tablet work for now. The targets below wait; what is marked **Holds today** must not break.
 
 **Nov 18 (Fernando):** a phone plays on its side only, the interface scales with the viewport (pieces and 3D text may go under 44 px and 16 px on a phone; 44 px is the goal for the hit area), the 3D layer keeps to the safe area, Undo is a button on screen and two fingers twisting turn the camera. Those rules and what they change in rules 1, 4, 6, 7 and 9 below are in [mobile-ux.md](../mobile-ux.md); the measures in [mobile-ux-auditoria.md](../mobile-ux-auditoria.md).
 

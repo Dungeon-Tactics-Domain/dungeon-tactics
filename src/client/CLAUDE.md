@@ -1,6 +1,6 @@
 # src/client — browser
 
-Applies together with the root `CLAUDE.md`. **Web on PC first; phone and tablet are also a priority** (Fernando, Nov 16, after the tablet could not be played): follow the touch rules in the design system, section 8.
+Applies together with the root `CLAUDE.md`. **Web on PC first; no phone or tablet work for now** (Fernando, Nov 28): do not break what already works by touch (design system, section 8).
 
 ## Who owns what
 
