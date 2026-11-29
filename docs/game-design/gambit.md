@@ -64,5 +64,8 @@ Nov 28 simulations, the class presets (hand-backs played by the AI) against the 
 the rogue went from Advance to With the party, the best of the changes tried on 80 expeditions. Over those and 160
 unseen ones (240 in all): expeditions completed 111 (before: 109; AI: 129), rooms won 1097 (before: 1112; AI: 1144),
 heroes fallen 1057 (before: 1229; AI: 1087). Fewer heroes fall, expeditions are completed about as often. On the unseen
-seeds alone the change completed fewer (68 against 78). The lancer's preset was not measured. Balance is decided by
-playing.
+seeds alone the change completed fewer (68 against 78).
+
+The lancer was measured in the warrior's place, 240 expeditions (completed on seeds 1–80 / 101–260 / total, then heroes
+fallen per room): AI 48 / 78 / 126, 0.881; its preset (Advance) 31 / 77 / 108, 0.937; With the party 37 / 74 / 111,
+0.921; Cautious 34 / 70 / 104, 0.925. No stance wins both ranges, so nothing changed. Balance is decided by playing.

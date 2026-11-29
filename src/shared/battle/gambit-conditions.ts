@@ -24,6 +24,10 @@ export const aimOf = (id: string): Aim => {
   return a.range[1] === 0 && a.damage[1] === 0 ? 'self' : 'foe';
 };
 
+// which side a condition looks at, by the prefix of its name
+export const sideOf = (when: Condition): Aim =>
+  when.startsWith('foe') ? 'foe' : when.startsWith('ally') ? 'ally' : 'self';
+
 export const alliesOf = (state: BattleState, me: UnitState) =>
   state.units.filter((u) => u.team === me.team && UNIT_DEFS[u.def].speed > 0);
 export const hasEffect = (state: BattleState, unit: string, id: string) =>
@@ -132,7 +136,7 @@ export function targetsOf(
   units: UnitState[],
 ): UnitState[] {
   const aim = aimOf(act);
-  const side = when.startsWith('foe') ? 'foe' : when.startsWith('ally') ? 'ally' : 'self';
+  const side = sideOf(when);
   if (aim === 'self') return [me];
   if (side === aim && units.length) return units;
   if (aim === 'foe') return foesOf(state, me);

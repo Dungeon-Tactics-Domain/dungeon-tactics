@@ -138,8 +138,10 @@ parseGrid and withRamps (grid.ts).
 - `src/client/command.ts` — FFT command menu (Move, Abilities, Wait, Status) and the turn screens: which one shows, what each key leads to and where Cancel goes back to.
 - `src/client/gambits.ts` — each member's Auto switch and gambit lists (dt:gambit) and their parse; pure.
 - `src/client/gambit-store.ts` — reads and writes the saved gambits.
-- `src/client/auto-turn.ts` — the Auto heroes of one battle: who plays by gambit, which turn the player keeps and the line that says what a turn did; pure.
+- `src/client/auto-turn.ts` — the Auto heroes of one battle: who plays by gambit, which turn the player keeps and the line that says what a turn did, with the battle's history of them; pure.
 - `src/client/gambit-edit.ts` — the gambit editor's line operations and the names of conditions, stances and actions; pure.
+- `src/client/gambit-state.ts` — the 3D gambit screen's state: cursor, lists, a line in hand and the questions, and what each input changes; pure.
+- `src/client/gambit-help.ts` — the 3D gambit screen's words: conditions, actions, costs, why a line cannot be paid and the help line; pure.
 - `src/client/act-flow.ts` — "Agir primeiro" flow, pure: the target list, the actions on a target (off ones with the reason, items included), the best tile to act from, and walking then acting (behind `dt:act-first`).
 - `src/client/act-marks.ts` — what the map marks on the Agir primeiro screens: the listed targets, the tiles an action works from, the picked tile's walk and forecast.
 - `src/client/act-turn.ts` — keys, taps and row clicks of the Agir primeiro screens, handed over by hero-turn.ts.

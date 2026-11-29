@@ -4,6 +4,7 @@ import {
   actName,
   addLine,
   conditionName,
+  fillLine,
   maxLines,
   moveLine,
   removeLine,
@@ -60,6 +61,16 @@ describe('gambit editor', () => {
   it('does not start a list with no ability of the class on a hand-back that fires every turn', () => {
     const out = addLine(PRESETS.lancer, 'bonus', UNIT_DEFS.lancer.abilities);
     expect(out.bonus.at(-1)).toEqual({ on: true, when: 'ally_25', act: YIELD });
+  });
+
+  it('fills an empty row with what was picked, and the rest as a new line', () => {
+    const when = fillLine(g, 'main', { when: 'foe_charging' }, kit);
+    expect(when.main.at(-1)).toEqual({ on: true, when: 'foe_charging', act: 'shot' });
+    const act = fillLine(g, 'main', { act: YIELD }, kit);
+    expect(act.main.at(-1)).toEqual({ on: true, when: 'ally_25', act: YIELD });
+    let full = g;
+    for (let i = 0; i < 10; i++) full = fillLine(full, 'bonus', { act: YIELD }, kit);
+    expect(full.bonus).toHaveLength(maxLines('bonus'));
   });
 
   it('names every condition, stance and action', () => {

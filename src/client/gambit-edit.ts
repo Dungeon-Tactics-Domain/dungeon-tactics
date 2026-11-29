@@ -44,14 +44,16 @@ export function moveLine(g: Gambit, slot: ActionKind, i: number, by: -1 | 1): Ga
   return withLines(g, slot, lines);
 }
 
-// a new line starts with the class's first fitting ability, never an item: the bag is spent only by the player's choice.
-// A list with no ability of the class (the lancer's secondary) starts on a hand-back that waits for an ally about to
-// fall, not on one that fires every turn
-export function addLine(g: Gambit, slot: ActionKind, kit: readonly string[]): Gambit {
+// a new line takes what was picked and fills the rest: the class's first fitting action, never an item (the bag is spent
+// only by the player's choice). A hand-back, all a list with no ability of the class has (the lancer's secondary), waits
+// for an ally about to fall instead of firing every turn
+export function fillLine(g: Gambit, slot: ActionKind, patch: Partial<GambitLine>, kit: readonly string[]): Gambit {
   if (g[slot].length >= maxLines(slot)) return g;
-  const act = actionsFor(slot, kit)[0];
-  return withLines(g, slot, [...g[slot], { on: true, when: act === YIELD ? 'ally_25' : 'foe_nearest', act }]);
+  const act = patch.act ?? actionsFor(slot, kit)[0];
+  const line: GambitLine = { on: true, when: act === YIELD ? 'ally_25' : 'foe_nearest', ...patch, act };
+  return withLines(g, slot, [...g[slot], line]);
 }
+export const addLine = (g: Gambit, slot: ActionKind, kit: readonly string[]) => fillLine(g, slot, {}, kit);
 
 const CONDITION_NAMES: Record<Condition, [pt: string, en: string]> = {
   foe_nearest: ['Inimigo mais perto', 'Nearest foe'],

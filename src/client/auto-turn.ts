@@ -1,13 +1,15 @@
 // The Auto heroes of one battle: who plays by their gambit, which turn the player keeps (handed back, or Auto switched on
 // in the middle of it) and the line that says what an automatic turn did. Pure and tested; the loop is game/turn-loop.ts
 // and the window game/auto-panel.ts.
-import { type Gambit, PRESETS } from '../content/gambits.ts';
+import { type Condition, type Gambit, PRESETS, YIELD } from '../content/gambits.ts';
 import { JOBS, type Job } from '../content/party.ts';
+import type { ActionKind } from '../shared/battle/action-slots.ts';
 import type { Battle } from '../shared/battle/battle.ts';
 import { alliesOf } from '../shared/battle/gambit-conditions.ts';
 import { type GambitTurn, playGambitTurn } from '../shared/battle/gambit-turn.ts';
 import type { BattleEvent, UnitState } from '../shared/battle/types.ts';
 import { baseDef } from '../shared/battle/units.ts';
+import { eventLog } from './battle-text.ts';
 import { classOf } from './dev-roster.ts';
 import { actName } from './gambit-edit.ts';
 import { type Gambits, gambitOf, isAuto, setAuto } from './gambits.ts';
@@ -17,6 +19,16 @@ export interface GambitStore {
   load(): Gambits;
   save(s: Gambits): void;
 }
+// what one automatic turn did, for the history (Nov 28: this battle only, kept in memory)
+export interface AutoEntry {
+  turn: number;
+  def: string;
+  member: string | null;
+  lines: { slot: ActionKind; line: number; when: Condition; act: string; unit?: string }[]; // a hand-back aims at nobody
+  said: string; // what happened, as the help line says it
+}
+const HISTORY = 12; // turns kept
+
 // who stands on each hero spawn of an expedition room (crawl.ts CrawlRoom.heroes)
 export type Members = Record<string, { id: string }>;
 
@@ -29,6 +41,7 @@ export const jobOf = (def: string): Job | null => {
 const turnKey = (b: Battle) => `${b.state.turnsPlayed}:${b.state.turn.actor}`;
 
 export class AutoTurns {
+  history: AutoEntry[] = []; // newest first
   private kept = ''; // the turn the player keeps
   private readonly here = new Set<string>(); // a hero with no party member (outside an expedition): this battle only
   private start: UnitState[] = [];
@@ -46,6 +59,7 @@ export class AutoTurns {
   reset(battle: Battle) {
     this.kept = '';
     this.seen.clear();
+    this.history = [];
     this.start = [...battle.state.units];
   }
 
@@ -98,6 +112,18 @@ export class AutoTurns {
     return before.some((id) => !battle.state.units.some((u) => u.id === id));
   }
 
+  private record(battle: Battle, me: UnitState, gambit: Gambit, turn: GambitTurn, played: number) {
+    const used = [...turn.done, ...(turn.handed ? [{ ...turn.handed, act: YIELD }] : [])];
+    this.history.unshift({
+      turn: played,
+      def: me.def,
+      member: this.member(me.id),
+      lines: used.map((u) => ({ ...u, when: gambit[u.slot][u.line].when })),
+      said: eventLog(turn.events, battle.state),
+    });
+    this.history.length = Math.min(this.history.length, HISTORY);
+  }
+
   // the current hero's turn by its gambit, and the line that says it
   play(battle: Battle): { events: BattleEvent[]; said: string; handed: boolean } {
     const me = battle.actor;
@@ -106,8 +132,10 @@ export class AutoTurns {
     this.mark(battle);
     const key = turnKey(battle);
     const defs = new Map(battle.state.units.map((u) => [u.id, u.def]));
+    const played = battle.state.turnsPlayed; // before the turn ends and counts itself
     const turn = playGambitTurn(battle, gambit, ctx);
     if (turn.handed) this.kept = key;
+    this.record(battle, me, gambit, turn, played);
     return { events: turn.events, said: autoLine(me.id, turn, defs), handed: !!turn.handed };
   }
 }

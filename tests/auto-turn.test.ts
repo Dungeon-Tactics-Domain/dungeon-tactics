@@ -97,4 +97,37 @@ describe('auto turns', () => {
     b.state.turnsPlayed = 5;
     expect(auto.play(b).handed).toBe(false);
   });
+
+  it('keep what each automatic turn did, newest first, for this battle only', () => {
+    const b = battle();
+    const { auto, store } = turns(b, { h0: { id: 'warrior' } });
+    store.save(setGambit({}, 'warrior', 'warrior', yieldWhen('self_always')));
+    auto.play(b);
+    expect(auto.history).toEqual([
+      {
+        turn: 0,
+        def: 'warrior',
+        member: 'warrior',
+        lines: [{ slot: 'main', line: 0, when: 'self_always', act: 'yield' }],
+        said: '',
+      },
+    ]);
+    for (let i = 1; i <= 15; i++) {
+      b.state.turnsPlayed = i;
+      auto.play(b);
+    }
+    expect(auto.history).toHaveLength(12);
+    expect(auto.history[0].turn).toBe(15);
+    auto.reset(b);
+    expect(auto.history).toEqual([]);
+  });
+
+  it('keep whom each line was aimed at and what happened', () => {
+    const b = battle();
+    const { auto } = turns(b);
+    auto.play(b);
+    expect(auto.history[0].member).toBeNull();
+    expect(auto.history[0].lines[0].unit).toBe('e0');
+    expect(auto.history[0].said).toBeTruthy();
+  });
 });
