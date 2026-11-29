@@ -30,6 +30,8 @@ export interface UnitDef {
   halfSize?: number;
   // cells the body runs along its facing on the split map, head on `pos` (Nov 20, Fernando: "a 1x2 that would be a snake")
   halfLength?: number;
+  // cells the body spreads across its facing (Nov 29, Fernando: the bat "mais largo", wings spread over 2 half tiles)
+  halfWidth?: number;
   // a swarm creature (Nov 20, Fernando: rats, spiders, bats): the AI keeps it beside its kin, so areas catch several
   swarm?: boolean;
   // the body's height in metres for shots (Nov 25, Fernando: aim at the middle of the model, so a small creature on a

@@ -39,6 +39,7 @@ export const TIMING = {
   closeUpBack: 450, // new: ...and goes back after the fall
   pop: 320, // 240: little hop of whoever starts their turn
   blink: 110, // 80: each on/off of whoever dies (3 blinks)
+  glide: 300, // new (Nov 29): a flyer's straight flight, per whole tile; half a walking step, so a flock moves briskly
 };
 
 // Duration of a path step: walking on the flat, jump (crouch, flight, landing) when the height changes or it flies a gap.
@@ -51,6 +52,8 @@ export const stepMs = (dh: number, tiles = 1) =>
     ? TIMING.jumpCrouch + jumpAirMs(Math.max(Math.abs(dh), tiles)) + TIMING.jumpLand
     : TIMING.step * tiles;
 export const jumpAirMs = (dh: number) => TIMING.jumpAir + TIMING.jumpPerLevel * (Math.abs(dh) - 1);
+// a flyer's whole move in one leg (scene/unit-moves.ts fly), never shorter than a tile's
+export const glideMs = (tiles: number) => TIMING.glide * Math.max(1, tiles);
 
 // Holding Enter, Space or A (gamepad) speeds up everything in battle (steps, hits, waits) 3 times; releasing goes back to the FFT
 // pace. Fernando's request (Nov 12): a more responsive battle without losing the reading pace for those in no hurry.

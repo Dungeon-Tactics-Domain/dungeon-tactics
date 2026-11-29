@@ -5,6 +5,7 @@
 import { CRAWL_BOSS, CRAWL_GROUPS, CRAWL_PARTY, CRAWL_THEMES } from '../../content/crawl/rooms.ts';
 import { dist, FACING, faceNearest, type Tile } from '../battle/grid.ts';
 import { SUB } from '../battle/half.ts';
+import { bodyOf } from '../battle/pathing.ts';
 import { rollInt } from '../battle/rng.ts';
 import type { Scenario, Spawn } from '../battle/scenarios.ts';
 import type { Pos } from '../battle/types.ts';
@@ -177,13 +178,12 @@ function layout(int: (lo: number, hi: number) => number, N: number, enemies: str
   const square = (p: Pos, size: number) =>
     Array.from({ length: size * size }, (_, k) => ({ x: p.x + (k % size), y: p.y + Math.floor(k / size) }));
   const inside = (p: Pos) => p.x > 0 && p.y > 0 && p.x < N - 1 && p.y < N - 1;
-  // a long body (the snake, UnitDef.halfLength) also lies on the tiles its tail reaches behind the head, facing the
+  // a long or wide body (the snake, the bat: bodyOf on the split map) also lies on the tiles its cells reach, facing the
   // nearest hero as initialState will turn it, so the whole body starts on plain ground away from everyone
   const body = (p: Pos, def: string) => {
     const own = square(p, UNIT_DEFS[def].size ?? 1);
-    const f = FACING[faceNearest(p, heroes)];
-    for (let k = 1; k < (UNIT_DEFS[def].halfLength ?? 1); k++) {
-      const q = { x: (p.x * SUB - f.x * k) >> 1, y: (p.y * SUB - f.y * k) >> 1 };
+    for (const c of bodyOf(def, { x: p.x * SUB, y: p.y * SUB }, faceNearest(p, heroes))) {
+      const q = { x: c.x >> 1, y: c.y >> 1 };
       if (own.every((o) => dist(o, q))) own.push(q);
     }
     return own;

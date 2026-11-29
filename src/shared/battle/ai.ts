@@ -131,6 +131,15 @@ export function walkMap(grid: Grid, state: BattleState, actor: UnitState, seeds?
   for (let i = 0; i < queue.length; i++) {
     const { p, cost } = queue[i];
     if (cost > (best.get(posKey(p)) ?? Infinity)) continue;
+    // a flyer goes straight over everything (pathing.ts flights): its distance is the open-ground count, cell by cell
+    if (UNIT_DEFS[actor.def].form === 'flying') {
+      for (const n of neighbors(grid, p))
+        if ((best.get(posKey(n)) ?? Infinity) > cost + 1) {
+          best.set(posKey(n), cost + 1);
+          queue.push({ p: n, cost: cost + 1 });
+        }
+      continue;
+    }
     // a token (half tiles) walks as its square, like `reachable`: a 1-cell walker slipped through gaps it cannot pass (Nov 14
     // review). Steps are symmetric but the gap is not: it never lands higher, so read from the enemy side it misses a leap
     // down toward them, the same heuristic as on whole tiles

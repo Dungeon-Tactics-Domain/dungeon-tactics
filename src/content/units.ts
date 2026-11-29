@@ -235,6 +235,7 @@ export const UNIT_LIST: UnitDef[] = [
     move: 6,
     jump: 4,
     halfSize: 1,
+    halfWidth: 2, // Nov 29, Fernando: "2 half tiles de largura e 1 half tile de profundidade", wings across its facing
     swarm: true,
     abilities: ['stab', 'gust', 'bat_combo'],
     vars: { stamina: 30, mana: 30 },

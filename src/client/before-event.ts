@@ -2,8 +2,8 @@
 // every strike shows its name in a banner with the hit area marked).
 import { ABILITIES } from '../shared/battle/abilities.ts';
 import type { Battle } from '../shared/battle/battle.ts';
-import { dist, subOf } from '../shared/battle/grid.ts';
-import { cellsOf, squareH } from '../shared/battle/pathing.ts';
+import { dist, facingTo, subOf } from '../shared/battle/grid.ts';
+import { bodyOf, cellsOf, squareH } from '../shared/battle/pathing.ts';
 import type { BattleEvent } from '../shared/battle/types.ts';
 import { UNIT_DEFS } from '../shared/battle/units.ts';
 import { lookOf } from './fx.ts';
@@ -31,6 +31,8 @@ function sound(e: BattleEvent, battle: Battle, scene: BattleScene) {
     die: 'die',
   };
   if (e.k === 'move') {
+    // a flyer glides with no footsteps (Nov 29, Fernando: "nao usar o som dos passos")
+    if (UNIT_DEFS[battle.state.units.find((u) => u.id === e.unit)?.def ?? '']?.form === 'flying') return;
     // step at the start of each tile walked; on a jump, the sound goes on landing (same timings as the scene, stepMs)
     const size = UNIT_DEFS[battle.state.units.find((u) => u.id === e.unit)?.def ?? '']?.size ?? 1;
     const h = (i: number) => squareH(battle.grid, e.path[i], size);
@@ -75,11 +77,16 @@ export async function beforeEvent(e: BattleEvent, enemy: boolean, battle: Battle
   };
   if (e.k === 'move' && enemy) {
     const to = e.path.at(-1)!;
-    const size = UNIT_DEFS[battle.state.units.find((u) => u.id === e.unit)?.def ?? '']?.size ?? 1;
+    const def = battle.state.units.find((u) => u.id === e.unit)?.def ?? '';
+    const size = UNIT_DEFS[def]?.size ?? 1;
     scene.setCursor(to, size);
     await show(
       {
-        tiles: cellsOf(to, size).map((pos) => ({ pos, kind: 'target' as const })),
+        // the whole body where it will stand, facing from its start (Battle.move)
+        tiles: (def ? bodyOf(def, to, facingTo(e.path.at(-2)!, to)) : cellsOf(to, size)).map((pos) => ({
+          pos,
+          kind: 'target' as const,
+        })),
         path: e.path.slice(1),
         preview: null,
         size,

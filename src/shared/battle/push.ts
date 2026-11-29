@@ -1,7 +1,7 @@
 // Where a push ends and what it costs: bump, fall and the events, without touching the state (the AI prices pushes with it).
 import { COMBAT } from './combat.ts';
 import { canStand, type Grid, inBounds, isDeep, samePos, standH, subOf, tileAt } from './grid.ts';
-import { bodyFits, bodyOf, MAX_JUMP, noStopAt, restsOn, unitAt } from './pathing.ts';
+import { bodyFits, bodyOf, MAX_JUMP, noStopAt, restsOn, shaped, unitAt } from './pathing.ts';
 import { rulesOf } from './rules.ts';
 import type { BattleEvent, BattleState, Pos, UnitState } from './types.ts';
 import { baseDef, UNIT_DEFS } from './units.ts';
@@ -78,9 +78,9 @@ export function simulatePush(
     result.dmg += m.dmg;
     result.events.push(...m.events);
   };
-  // a long body rests when each cell does and the body fits as it would for a stop (no step past its jump)
+  // a long or wide body rests when each cell does and the body fits as it would for a stop (no step past its jump)
   const rests = (p: Pos) =>
-    UNIT_DEFS[unit.def].halfLength
+    shaped(unit.def)
       ? bodyFits(grid, state, unit, p, unit.facing) && cells(p).every((c) => restsOn(grid, c, size))
       : restsOn(grid, p, size);
   // a body (the map's or a corpse) is passed over and counts in the distance, but no cell of the square ends on one (Nov 16)

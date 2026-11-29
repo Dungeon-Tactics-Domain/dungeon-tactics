@@ -65,7 +65,8 @@ export function makeView(
   let lay: THREE.Group | null = null,
     own = false;
   const mats: THREE.MeshStandardMaterial[] = [];
-  const long = UNIT_DEFS[u.def].halfLength ?? 1;
+  const long = UNIT_DEFS[u.def].halfLength ?? 1,
+    wide = UNIT_DEFS[u.def].halfWidth ?? 1; // the bat's wings spread over 2 cells (Nov 29)
   if (gltf) {
     body = prepare(cloneSkinned(gltf.scene));
     if (sexOf(bodies(), u.id, u.def) === 'f') shapeWoman(body); // Debug › Models (bodies.ts), at rest before any clip
@@ -85,7 +86,9 @@ export function makeView(
     // a lying body (the snake, own rig) is fitted to its length in cells (halfLength: 2 half tiles, one whole tile);
     // a standing one to its height
     own = gltf.animations.some((c) => c.name.includes('|'));
-    const fit = own ? long / Math.max(b.max.x - b.min.x, b.max.z - b.min.z) : unitHeight(u.def) / (b.max.y - b.min.y);
+    const fit = own
+      ? Math.max(long, wide) / Math.max(b.max.x - b.min.x, b.max.z - b.min.z)
+      : unitHeight(u.def) / (b.max.y - b.min.y);
     body.scale.setScalar(fit);
     // on a group of its own: the dodge and the tremble set the body's own x and z; an own-rig creature is seated on it
     // by its posed body once Idle plays (seat)
@@ -147,7 +150,7 @@ export function makeView(
     facing: u.facing !== undefined,
   };
   playClip(view, 'Idle');
-  if (own && lay) seat(view, lay, long);
+  if (own && lay) seat(view, lay, long, wide);
   return view;
 }
 
@@ -156,7 +159,7 @@ export function makeView(
 // centred on its head's cell): Idle's first frame is measured, shrunk until it fits its cells and centred on them, the
 // tail's cells behind the head's (pathing.ts bodyOf). KayKit units keep their origin: their weapons and cloaks put a
 // box's middle up to 0.34 of a cell forward (measured Nov 25), so centring them would slide them off their feet
-function seat(v: UnitView, lay: THREE.Group, long: number) {
+function seat(v: UnitView, lay: THREE.Group, long: number, wide: number) {
   const posed = () => {
     v.mixer!.update(0);
     v.holder.updateMatrixWorld(true);
@@ -165,7 +168,10 @@ function seat(v: UnitView, lay: THREE.Group, long: number) {
   };
   const s = posed().getSize(new THREE.Vector3());
   // and no taller than a little over its sheet's height: the coiled snake reared to 2.2, above the 1.7 heroes
-  v.body!.scale.multiplyScalar(Math.min(1, 0.95 / s.x, (0.95 * long) / s.z, (1.2 * unitHeight(v.def)) / s.y));
+  // a wide body (the bat, Nov 29: "ficar maior") grows until its wings fill its cells, as much taller as it is wider
+  const grow = wide > 1 ? Infinity : 1,
+    tall = 1.2 * unitHeight(v.def) * wide;
+  v.body!.scale.multiplyScalar(Math.min(grow, (0.95 * wide) / s.x, (0.95 * long) / s.z, tall / s.y));
   const c = posed().getCenter(new THREE.Vector3());
   lay.position.set(-c.x, 0, -c.z - (long - 1) / 2);
 }
@@ -186,27 +192,29 @@ function groundMarks(team: Team, def: string, facing: boolean): THREE.Object3D[]
   }
   // team-colored ring on the ground: the side reads even when the model looks alike. Lit, the shape tells the side too
   // (colour is never the only signal): the heroes' ring is whole, the enemies' is broken in four
-  // a long body (the snake, Nov 20) gets a rectangle over all its cells, from the head's cell back over the tail
+  // a long body (the snake, Nov 20) gets a rectangle over all its cells, from the head's cell back over the tail; a wide
+  // one (the bat, Nov 29) across them, centred like the holder (squareAt)
   const long = UNIT_DEFS[def].halfLength ?? 1,
-    rect = square(0.39).map((p) => p.setZ(p.z > 0 ? 0.39 : -0.39 - (long - 1)));
+    w = ((UNIT_DEFS[def].halfWidth ?? 1) - 1) / 2,
+    rect = square(0.39).map((p) => p.set(p.x > 0 ? 0.39 + w : -0.39 - w, p.y, p.z > 0 ? 0.39 : -0.39 - (long - 1))),
+    shaped = long > 1 || w > 0;
   const ring = style
     ? piece(
         style,
         team === 'hero'
-          ? [{ pts: long > 1 ? rect : circle(0.39, 32), closed: true }]
+          ? [{ pts: shaped ? rect : circle(0.39, 32), closed: true }]
           : [0, 1, 2, 3].map((k) => ({
-              pts:
-                long > 1
-                  ? [0.2, 0.8].map((f) => rect[k].clone().lerp(rect[(k + 1) % 4], f))
-                  : circle(0.39, 8, (k * Math.PI) / 2 + 0.17, ((k + 1) * Math.PI) / 2 - 0.17),
+              pts: shaped
+                ? [0.2, 0.8].map((f) => rect[k].clone().lerp(rect[(k + 1) % 4], f))
+                : circle(0.39, 8, (k * Math.PI) / 2 + 0.17, ((k + 1) * Math.PI) / 2 - 0.17),
               closed: false,
             })),
         0.05,
         TEAM_COLOR[team],
       )
     : new THREE.Mesh(
-        long > 1
-          ? new THREE.RingGeometry(0.48, 0.62, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2).scale(1, 1, long)
+        shaped
+          ? new THREE.RingGeometry(0.48, 0.62, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2).scale(1 + 2 * w, 1, long)
           : new THREE.RingGeometry(0.34, 0.44, 24).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({ color: TEAM_COLOR[team], depthWrite: false, transparent: true, opacity: 0.9 }),
       );

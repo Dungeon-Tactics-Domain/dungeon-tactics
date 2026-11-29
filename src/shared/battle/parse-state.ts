@@ -5,7 +5,7 @@ import { abilityKind } from './action-slots.ts';
 import { CONSUMABLE_IDS, parseBag } from './bag.ts';
 import { parseEffects } from './effects.ts';
 import { canStand, FACING, faceNearest, inBounds, posKey, subOf, tileAt } from './grid.ts';
-import { bodyOf } from './pathing.ts';
+import { bodyOf, shaped } from './pathing.ts';
 import { SCENARIOS } from './scenarios.ts';
 import type { BattleState, Charge, Pos, UnitState } from './types.ts';
 import { HALF, RESOURCES, UNIT_DEFS } from './units.ts';
@@ -37,8 +37,8 @@ export function parseBattleState(raw: unknown): BattleState | null {
     // all the unit's tiles (a large one occupies 2x2 from `pos`): inside the map, walkable and empty (Nov 13,
     // review: only the corner tile was checked, and a Colossus covered the Beacon or left the map)
     const size = UNIT_DEFS[u.def].size ?? 1;
-    // a long body (the snake, Nov 20) lies along its facing, so it needs one: no save older than it lacks it
-    const long = !!UNIT_DEFS[u.def].halfLength;
+    // a long or wide body (the snake, Nov 20; the bat, Nov 29) lies by its facing, so it needs one: no save older lacks it
+    const long = shaped(u.def);
     if (long && (!isInt(u.facing) || !FACING[u.facing])) return null;
     const tiles = long
       ? bodyOf(u.def, pos, u.facing as number)

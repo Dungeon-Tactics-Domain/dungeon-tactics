@@ -1,4 +1,5 @@
 import type { AbilityDef } from './abilities.ts';
+import { bodyFits, bodyOf, cellsOf, footprint, jumpOf, nearestTile, noStopAt, shaped, unitAt } from './body.ts';
 import { moveOf } from './effects.ts';
 import {
   canStand,
@@ -10,7 +11,6 @@ import {
   isDeep,
   neighbors,
   posKey,
-  samePos,
   standH,
   stepCost,
   subOf,
@@ -18,54 +18,25 @@ import {
   type Tile,
   tileAt,
 } from './grid.ts';
-import { rulesOf } from './rules.ts';
 import type { BattleState, Pos, UnitState } from './types.ts';
 import { UNIT_DEFS } from './units.ts';
 
-// Jump of whoever does not state its own (UnitDef.jump): climbing or descending more than this in one step is blocked (spec, Oct 25). Since Nov 13
-// each class may have its own, as in FFT; a scenario may swap it for its own rule (rules.jump)
-export const MAX_JUMP = 1;
-export const jumpOf = (state: BattleState, def: string) =>
-  rulesOf(state).jump?.(def) ?? UNIT_DEFS[def]?.jump ?? MAX_JUMP;
+// the body questions live in body.ts; re-exported so every caller keeps reading them from here
+export {
+  bodyFits,
+  bodyOf,
+  cellsOf,
+  footprint,
+  jumpOf,
+  MAX_JUMP,
+  nearestTile,
+  noStopAt,
+  shaped,
+  squareH,
+  turnedTo,
+  unitAt,
+} from './body.ts';
 
-// Large unit (UnitDef.size, night of Nov 12: the boss that occupies 2x2): `pos` is the top-left tile of the square.
-// Every "who is on this tile" question goes through here, so walking, blocking and aiming apply to all 4 tiles.
-export function cellsOf(p: Pos, size: number): Pos[] {
-  const out: Pos[] = [];
-  for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) out.push({ x: p.x + dx, y: p.y + dy });
-  return out;
-}
-// a long body (UnitDef.halfLength, the snake) adds the squares behind the head, opposite its facing
-export function bodyOf(def: string, pos: Pos, facing = 0): Pos[] {
-  const d = UNIT_DEFS[def];
-  const size = d.size ?? 1;
-  const f = FACING[facing];
-  const out: Pos[] = [];
-  for (let k = 0; k < (d.halfLength ?? 1); k++) out.push(...cellsOf({ x: pos.x - f.x * k, y: pos.y - f.y * k }, size));
-  return out;
-}
-export const footprint = (u: UnitState): Pos[] => bodyOf(u.def, u.pos, u.facing);
-// a long body may stop or turn only where every cell is on the map, standable, a step it could climb from the head
-// (its jump, by the surface like the walk), free of others and of bodies; `passing`: a step on the way, where it passes
-// allies and bodies as the walk does (a square body answers true: its own rules already hold it)
-export const bodyFits = (grid: Grid, state: BattleState, u: UnitState, pos: Pos, facing = 0, passing = false) =>
-  !UNIT_DEFS[u.def].halfLength ||
-  bodyOf(u.def, pos, facing).every((c) => {
-    if (!inBounds(grid, c) || !canStand(tileAt(grid, c))) return false;
-    if (Math.abs(tileAt(grid, c).h - tileAt(grid, pos).h) > jumpOf(state, u.def)) return false;
-    const o = unitAt(state, c);
-    if (passing) return !o || o.team === u.team;
-    return !noStopAt(grid, state, c) && (!o || o.id === u.id);
-  });
-// where `u` at `pos` looks after turning toward `dir` (to act, to answer a counter): a long body keeps its facing when the
-// turn does not fit, the same refusal as Battle.face
-export const turnedTo = (grid: Grid, state: BattleState, u: UnitState, pos: Pos, dir: number) =>
-  bodyFits(grid, state, u, pos, dir) ? dir : u.facing;
-// standing height of a square with its corner on `p`: its highest cell (a token straddling a step stands on the upper side)
-export const squareH = (grid: Grid, p: Pos, size: number) =>
-  Math.max(...cellsOf(p, size).map((c) => standH(tileAt(grid, c))));
-export const nearestTile = (u: UnitState, p: Pos): Pos =>
-  footprint(u).reduce((a, b) => (dist(b, p) < dist(a, p) ? b : a));
 // tiles between two groups of tiles (two units side by side: 1), and their closest pair [in a, in b]
 // (plain loops: actionOptions asks these thousands of times a turn; a tie keeps the first pair, a's order then b's)
 export const closest = (a: Pos[], b: Pos[]): [Pos, Pos] => {
@@ -125,17 +96,6 @@ export function inArea(grid: Grid, area: Pos[], radius: number, cells: Pos[], sq
 export const isMelee = (a: AbilityDef) => !a.needsSight && a.range[1] <= 1;
 const king = (p: Pos, q: Pos) => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));
 export const reachDist = (a: AbilityDef, p: Pos, q: Pos) => (isMelee(a) ? king(p, q) : dist(p, q));
-
-export const unitAt = (state: BattleState, p: Pos): UnitState | undefined =>
-  state.units.find((u) => {
-    if (UNIT_DEFS[u.def].halfLength) return footprint(u).some((c) => samePos(c, p));
-    const dx = p.x - u.pos.x;
-    const dy = p.y - u.pos.y;
-    return dx >= 0 && dy >= 0 && Math.max(dx, dy) < (UNIT_DEFS[u.def].size ?? 1);
-  });
-// a body lies on the cell: the map's (Tile.noStop) or a unit's that died here (Nov 16). Passed over, never stopped on
-export const noStopAt = (grid: Grid, state: BattleState, p: Pos) =>
-  !!tileAt(grid, p).noStop || !!state.corpses?.some((c) => samePos(c, p));
 
 export interface Step {
   pos: Pos;
@@ -303,8 +263,9 @@ export function reachable(grid: Grid, state: BattleState, unitId: string, budget
   const unit = state.units.find((u) => u.id === unitId)!;
   budget ??= moveOf(state, unit);
   const jump = jumpOf(state, unit.def);
-  const long = !!UNIT_DEFS[unit.def].halfLength;
+  const long = shaped(unit.def);
   const faced = (from: Pos, to: Pos) => (unit.facing === undefined ? 0 : facingTo(from, to)); // a map without facing keeps 0
+  if (UNIT_DEFS[unit.def].form === 'flying') return flights(grid, state, unit, budget, faced);
   if ((UNIT_DEFS[unit.def].size ?? 1) > 1 && UNIT_DEFS[unit.def].move > 0)
     return reachableBig(grid, state, unit, budget, jump);
   const seen = new Map<string, Step>([[posKey(unit.pos), { pos: unit.pos, cost: 0, from: null }]]);
@@ -381,6 +342,36 @@ export function reachable(grid: Grid, state: BattleState, unitId: string, budget
     for (const [k, step] of seen)
       if (!bodyFits(grid, state, unit, step.pos, faced(step.path!.at(-2) ?? unit.pos, step.pos))) seen.delete(k);
   return seen;
+}
+
+// Flight (Nov 29, Fernando: "ir direto voando para o canto q ele quer"): a flying body lands on any stop within its move,
+// counted as the walk counts open ground (dist), straight over walls, heights and units; only the landing must hold the
+// whole body (on the map, standable, free, no body under it, within its jump across). The path is the landing alone
+function flights(
+  grid: Grid,
+  state: BattleState,
+  unit: UnitState,
+  budget: number,
+  faced: (from: Pos, to: Pos) => number,
+): Map<string, Step> {
+  const size = UNIT_DEFS[unit.def].size ?? 1;
+  const free = (c: Pos) => {
+    if (!inBounds(grid, c) || !canStand(tileAt(grid, c)) || noStopAt(grid, state, c)) return false;
+    const o = unitAt(state, c);
+    return !o || o.id === unit.id;
+  };
+  const out = new Map<string, Step>();
+  for (let y = Math.max(0, unit.pos.y - budget); y <= Math.min(grid.height - 1, unit.pos.y + budget); y++)
+    for (let x = Math.max(0, unit.pos.x - budget); x <= Math.min(grid.width - 1, unit.pos.x + budget); x++) {
+      const to = { x, y },
+        cost = dist(unit.pos, to),
+        facing = faced(unit.pos, to); // Battle.move faces from the start to the landing
+      if (cost === 0 || cost > budget) continue;
+      if (!bodyOf(unit.def, to, facing).every(free) || !bodyFits(grid, state, unit, to, facing)) continue;
+      if (size > 1 && !restsOn(grid, to, size)) continue; // a square token lands on even ground, as it stops walking
+      out.set(posKey(to), { pos: to, cost, from: posKey(unit.pos), path: [to] });
+    }
+  return out;
 }
 
 // Path to `target`, without the starting tile (built by `reachable`, passing through allies); null if unreachable.

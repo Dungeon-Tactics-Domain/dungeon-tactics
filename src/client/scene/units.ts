@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { type GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ABILITIES } from '../../shared/battle/abilities.ts';
 import { posKey, subOf } from '../../shared/battle/grid.ts';
-import { cellsOf } from '../../shared/battle/pathing.ts';
+import { bodyOf, cellsOf } from '../../shared/battle/pathing.ts';
 import type { BattleEvent, BattleState, Pos, UnitState } from '../../shared/battle/types.ts';
 import { UNIT_DEFS } from '../../shared/battle/units.ts';
 import { modelFile } from '../bodies.ts';
@@ -168,14 +168,15 @@ export class Units {
   }
 
   // center of the tiles the unit occupies, at the height of the highest (big unit and half-tile token: the middle of the
-  // square, also on each step of a walk or a push)
-  squareAt(def: string, p: Pos): THREE.Vector3 {
-    const tiles = cellsOf(p, UNIT_DEFS[def].size ?? 1).map((c) => this.space.stand(c));
+  // square, also on each step of a walk or a push); a wide body (the bat) the middle of its cells across `facing`
+  squareAt(def: string, p: Pos, facing = 0): THREE.Vector3 {
+    const cells = UNIT_DEFS[def].halfWidth ? bodyOf(def, p, facing) : cellsOf(p, UNIT_DEFS[def].size ?? 1);
+    const tiles = cells.map((c) => this.space.stand(c));
     const c = tiles.reduce((a, b) => a.add(b), new THREE.Vector3()).divideScalar(tiles.length);
     return c.setY(Math.max(...tiles.map((w) => w.y)));
   }
   private unitWorld(u: UnitState): THREE.Vector3 {
-    return this.squareAt(u.def, u.pos);
+    return this.squareAt(u.def, u.pos, u.facing);
   }
 
   face(v: UnitView, to: Pos) {

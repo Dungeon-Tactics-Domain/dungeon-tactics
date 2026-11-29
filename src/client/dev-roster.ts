@@ -180,6 +180,7 @@ export function buildDevScenario(
           // like a person (Fernando, Nov 25: "rato tá ocupando 4")
           ...(UNIT_DEFS[u.base].halfSize && { halfSize: UNIT_DEFS[u.base].halfSize }),
           ...(UNIT_DEFS[u.base].halfLength && { halfLength: UNIT_DEFS[u.base].halfLength }),
+          ...(UNIT_DEFS[u.base].halfWidth && { halfWidth: UNIT_DEFS[u.base].halfWidth }),
           ...(UNIT_DEFS[u.base].swarm && { swarm: true }),
           ...(UNIT_DEFS[u.base].tall && { tall: UNIT_DEFS[u.base].tall }),
           ...(UNIT_DEFS[u.base].form && { form: UNIT_DEFS[u.base].form }),

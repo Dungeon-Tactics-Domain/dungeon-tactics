@@ -13,7 +13,8 @@ reasons behind them in `docs/decisions.md`.
 - `src/shared/battle/equipment.ts` — ItemDef type, slots, the ITEMS registry and bonusOf (a loadout's stats summed on a sheet).
 - `src/shared/battle/scenarios.ts` — Scenario (map plus spawns with an optional starting CT, each side's starting bag and who plays it), controlOf, the MAPS and SCENARIOS registries, FIRST_BATTLE and initialState.
 - `src/shared/battle/grid.ts` — tiles with terrain, height, water depth and ramps; parseGrid and withRamps build maps; standing, step cost, facing and sides.
-- `src/shared/battle/pathing.ts` — per-class jump, footprints of 2x2 tokens, leaps, reachable and pathTo, where nobody stops (noStopAt: map bodies and corpses), ranges in cells and areas.
+- `src/shared/battle/body.ts` — a unit's body: per-class jump, the cells it lies on (square, long or wide: bodyOf, footprint), who is on a tile (unitAt), whether a body fits a stop or a turn (bodyFits) and where nobody stops (noStopAt: map bodies and corpses).
+- `src/shared/battle/pathing.ts` — leaps, reachable and pathTo (walking, or a flyer's straight flight), ranges in cells and areas; re-exports the body questions of body.ts.
 - `src/shared/battle/shot.ts` — the shot path (`traceShot`, `shotAt`): the launch and aim heights it tries, what stops a shot and the share of the target it sees.
 - `src/shared/battle/shot-rules.ts` — the shot rules' switches and numbers (launch, body parts, cover, form ranges, cover weight), set from the debug menu.
 - `src/shared/battle/combat.ts` — hit chance, damage range, preview, resolve (hit then damage), spikes and the battle outcome.
@@ -161,6 +162,7 @@ parseGrid and withRamps (grid.ts).
 - `src/client/motion.ts` — the Reduce motion option (dt:motion: System, Yes, No): `reducedMotion()` for the code and `data-motion` on <html> for the CSS.
 - `src/client/pixel-fx.ts` — the pixel effect's settings (dt:pixel-fx: on, pixel size or automatic, levels, palette, dither and its strength), the Ours and Reference presets, parsePixelFx, pixelSize and lowRes; pure apart from the cached value.
 - `src/client/tap-slack.ts` — tap with slack: the nearest unit body centre on screen within 22 px of a tap that hit no body.
+- `src/client/fly-arc.ts` — flyLift: how high a flyer's straight glide rises to pass over ground and units on the way; pure.
 - `src/client/hit-weight.ts` — weight of a blow: its distances, the number's size and colour, the killing-blow lookahead and the death slow motion option (dt:death-slowmo).
 - `src/client/tally.ts` — damage and takedowns per unit from the played events and the heroes' cards (endHeroes), for the result board.
 - `src/client/expedition-places.ts` — the expedition map as a chart (pure): each place's spot and state, the ways between them, the floors' rows and a place's gold range.
