@@ -48,8 +48,7 @@ export const BESTIARY: BestiaryMonster[] = [
   {
     id: 'wolf',
     name: ['Lobo', 'Wolf'],
-    // the Hi3D wolf waits for a light file (the first was 13.4 MB)
-    versions: [v('wolf', 'tripo', TRIPO), v('wolf', 'repainted', REPAINTED)],
+    versions: [v('wolf', 'tripo', TRIPO), v('wolf', 'repainted', REPAINTED), v('wolf', 'hi3d', ['Hi3D', 'Hi3D'])],
   },
   {
     id: 'bat',
