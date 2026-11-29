@@ -12,14 +12,16 @@ import { type ScrollBox, scrollPick, scrollStep } from './window-scroll.ts';
 // A `.spot-walk` window (the 3D expedition map; Fernando, Nov 17) walks its buttons by where they are on screen: a
 // direction goes to the nearest button that way, and stays where nothing lies (spot-walk.ts), keys and pad alike. An
 // `.arrow-walk` group (the end of a battle's commands, the HTML map's rooms) walks its own `items` the same way, a
-// place out of line too when it is no farther to the side than ahead (the map's floors do not line up)
+// place out of line too when it is no farther to the side than ahead (the map's floors do not line up), unless the
+// group is `.walk-straight` (the bestiary's columns: a slant from a list row landed on the playback bar, not the stage)
 function spotWalk(overlay: HTMLElement, dir: WalkDir, within?: string) {
   const items = [...overlay.querySelectorAll<HTMLElement>(within ?? 'button:not([disabled])')].filter(
     (b) => b.offsetParent,
   );
   const at = items.indexOf(document.activeElement as HTMLElement);
   const boxes = items.map((b) => b.getBoundingClientRect());
-  items[at < 0 ? 0 : nextSpot(boxes, at, dir, !!within)]?.focus();
+  const slant = !!within && !overlay.querySelector('.walk-straight');
+  items[at < 0 ? 0 : nextSpot(boxes, at, dir, slant)]?.focus();
 }
 const WAYS: Record<string, WalkDir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
@@ -68,7 +70,10 @@ export function dialog(
       // `.arrow-walk` takes the arrows where the rows are not menu rows (Nov 16 QA: the expedition map's rooms and the
       // end of a battle's commands walked by Tab only), all four by where each button is (Fernando, Nov 17): the
       // map's rooms of a row sit side by side, and nothing wraps or goes more sideways than ahead
+      // a focused range bar there (the bestiary's scrub, reached by Tab or a click) keeps left and right for its value,
+      // as an Options row (`.opt-row`) keeps them for its own (Debug › Bestiary, Nov 29)
       const walk = ':is(.camp-list, .arrow-walk) :is(button:not([disabled]), [role="button"])';
+      const own = document.activeElement?.matches('.arrow-walk :is(input[type=range], .opt-row)');
       const items = [...overlay.querySelectorAll<HTMLElement>(walk)].filter((b) => b.offsetParent);
       const top = [...document.querySelectorAll('.overlay')].at(-1) === overlay;
       if (WAYS[e.code] && top && overlay.matches('.spot-walk')) {
@@ -78,6 +83,7 @@ export function dialog(
       const dir = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.code];
       // a 3D screen drawn over this window walks its own boxes, by what is seen (`walked`)
       if (dir && top && walked(overlay, e.code.slice(5).toLowerCase())) return e.preventDefault();
+      if (own && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) return;
       if (dir && items.length && top && overlay.querySelector('.arrow-walk')) {
         e.preventDefault();
         return spotWalk(overlay, WAYS[e.code], walk);

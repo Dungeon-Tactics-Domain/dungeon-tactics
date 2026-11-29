@@ -116,6 +116,11 @@ export const ACTIONS = {
   lineSwitch: { keys: [t('Espaço', 'Space')], pad: ['west'] },
   lineErase: { keys: ['Del'], pad: [] },
   history: { keys: ['H'], pad: ['north'] },
+  // Debug › Bestiary (game/bestiary-view.ts; Fernando, Nov 29): the monster before and after on the shoulders, as the 3D
+  // Options' pages; the model turned by the right stick, which a window leaves free; Repeat has no pad button
+  monster: { keys: ['PgUp', 'PgDn'], pad: ['lb', 'rb'] },
+  spin: { keys: ['R'], pad: ['rstick'] },
+  repeat: { keys: ['L'], pad: [] },
 } as const satisfies Record<string, { keys: readonly string[]; pad: readonly PadGlyph[] }>;
 export type Act = keyof typeof ACTIONS;
 

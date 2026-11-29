@@ -3,11 +3,18 @@ import { describe, expect, it } from 'vitest';
 import {
   catalogue,
   clipAfter,
+  clipLabel,
   clipRows,
+  differs,
   type Entry,
+  factRows,
   gameMonsters,
+  hasTwins,
   pickMonster,
   pickVersion,
+  portraitOf,
+  rowClip,
+  sheetFacts,
 } from '../src/client/bestiary.ts';
 import { BESTIARY } from '../src/content/bestiary.ts';
 
@@ -88,5 +95,62 @@ describe('bestiary clips and picks', () => {
     expect(p).toEqual({ monster: 1, version: cat[1].versions.length - 1 });
     expect(pickMonster(cat, -3)).toEqual({ monster: 0, version: 0 });
     expect(pickMonster(cat, 999).monster).toBe(cat.length - 1);
+  });
+});
+
+describe('bestiary window helpers', () => {
+  it('shows a clip without the armature prefix or the 12 fps tail, and plays the twin only at 12 fps', () => {
+    expect(clipLabel('BatArmature|Bat_Flying_12')).toBe('Bat_Flying');
+    expect(clipLabel('Idle')).toBe('Idle');
+    expect(rowClip(['Walk', 'Walk_12'], true)).toBe('Walk_12');
+    expect(rowClip(['Walk', 'Walk_12'], false)).toBe('Walk');
+    expect(rowClip(['Idle'], true)).toBe('Idle');
+    expect(hasTwins(['Idle', 'Walk'])).toBe(false);
+    expect(hasTwins(['Idle', 'Idle_12'])).toBe(true);
+  });
+
+  it('counts clips with their 12 fps twins apart and underlines only the values that differ', () => {
+    const a = factRows({
+      clips: ['hover', 'hover_12', 'bite'],
+      bones: 35,
+      vertices: 2318,
+      textures: 1,
+      bytes: 1048576,
+    });
+    expect(a.map(([, v]) => v)).toEqual([
+      expect.stringMatching(/^2 · \+1 /),
+      '35',
+      expect.any(String),
+      '1',
+      expect.stringMatching(/^1[,.]00 MB$/),
+    ]);
+    const b = factRows({
+      clips: ['hover', 'hover_12', 'bite'],
+      bones: 45,
+      vertices: 2318,
+      textures: 1,
+      bytes: 1048576,
+    });
+    expect([...differs(a, b)]).toEqual([a[1][0]]);
+    expect(differs(a, a).size).toBe(0);
+  });
+
+  it('the bat sheet speaks in half tiles and names the room that brings it', () => {
+    const f = sheetFacts('bat');
+    const stat = Object.fromEntries(f.stats);
+    expect(stat).toMatchObject({ [f.stats[0][0]]: '12', [f.stats[1][0]]: '8', [f.stats[4][0]]: '2×1' });
+    expect(f.abilities.find(([, v]) => v.includes('ST'))?.[1]).toBe('60–85 · 85% · 20 ST');
+    expect(f.rooms.length).toBeGreaterThan(0);
+    expect(f.tags).toHaveLength(2);
+  });
+
+  it('portraits exist for the humanoids; others and placeholders get none; game entries carry their unit', () => {
+    const cat = catalogue(gameMonsters(), BESTIARY);
+    const withPic = cat.filter((e) => portraitOf(e));
+    expect(withPic.length).toBeGreaterThan(0);
+    expect(withPic.filter((e) => !existsSync(`public/${portraitOf(e)}`))).toEqual([]);
+    expect(portraitOf(cat.find((e) => e.id === 'bat')!)).toBeNull();
+    expect(gameMonsters().every((e) => e.def)).toBe(true);
+    expect(cat.find((e) => e.id === 'slime')?.def).toBeUndefined();
   });
 });

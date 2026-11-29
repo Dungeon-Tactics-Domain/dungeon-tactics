@@ -48,7 +48,11 @@ export const BESTIARY: BestiaryMonster[] = [
   {
     id: 'wolf',
     name: ['Lobo', 'Wolf'],
-    versions: [v('wolf', 'tripo', TRIPO), v('wolf', 'repainted', REPAINTED), v('wolf', 'hi3d', ['Hi3D rig novo', 'Hi3D new rig'])],
+    versions: [
+      v('wolf', 'tripo', TRIPO),
+      v('wolf', 'repainted', REPAINTED),
+      v('wolf', 'hi3d', ['Hi3D rig novo', 'Hi3D new rig']),
+    ],
   },
   {
     id: 'bat',
@@ -57,6 +61,7 @@ export const BESTIARY: BestiaryMonster[] = [
       v('bat', 'tripo', TRIPO),
       v('bat', 'repainted', REPAINTED),
       v('bat', 'veteran', ['Veterano', 'Veteran']),
+      v('bat', 'hi3d_rig', ['Hi3D rig novo', 'Hi3D new rig']),
     ],
   },
 ];

@@ -1935,48 +1935,765 @@ body:has(.overlay.sheet3d) .hud > .ui3d-layer {
   touch-action: none;
 }
 
-/* Debug › Bestiary (game/bestiary-view.ts, Nov 29): a developer's window, seen in HTML over its own 3D stage (no 3D
-   screen draws over it); paper and ink of the 3D kit, the chosen button also marked by its ✓ */
+/* Debug › Bestiary (game/bestiary-*.ts, Nov 29; the layout of the mockup Fernando approved that day): a developer's
+   window, the one HTML window seen over the game, over its own 3D stage, on the 3D kit's paper, ink and dark result
+   plates. Nearly full screen so the stage gets the room; three columns, everything fits 1600x1000 without scrolling.
+   Focus: lit paper, a gold edge and ▶ (the battle menu's focused row); the selection keeps its ✓ */
 .dialog.bestiary {
-  width: min(1100px, 100%);
-  background: var(--ui3d-paper);
+  --bst-list: clamp(260px, 17vw, 330px);
+  --bst-side: clamp(320px, 20.5vw, 400px);
+  width: calc(100vw - 80px);
+  height: calc(100dvh - 40px);
+  max-height: none;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 60px minmax(0, 1fr) 52px;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--ui3d-paper-shade);
   color: var(--ui3d-ink);
+  border: 2px solid var(--ui3d-edge);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--ui3d-paper-band) inset;
+  font: 500 var(--fs-min) / 1.25 var(--font);
+}
+.bestiary-overlay {
+  padding: 20px 40px;
+  background: color-mix(in srgb, var(--ui3d-result-veil) 80%, transparent);
+}
+.bestiary .dialog-head {
+  margin: 0;
+  padding: 0;
+  justify-content: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid var(--ui3d-paper-band);
+}
+.bestiary .dialog-head h2 {
+  font: 700 var(--fs-title) var(--font-ui3d);
+  color: var(--ui3d-edge);
+}
+.bestiary-sub {
+  flex: 1;
+  color: var(--ui3d-ink-soft);
+}
+.bestiary button {
+  position: relative;
+  color: var(--ui3d-ink);
+  background: var(--ui3d-paper);
+  border: 1px solid var(--ui3d-paper-band);
+  border-radius: 4px;
+}
+.bestiary .bestiary-close {
+  gap: 8px;
+  padding: 0 12px 0 8px;
   border-color: var(--ui3d-edge);
 }
-.bestiary-view {
-  position: relative;
-  margin-bottom: 10px;
+/* the key caps (key-hints.ts hint): drawn images, 24 px tall beside 16 px text */
+.bestiary-keys {
+  display: inline-flex;
+  gap: 3px;
 }
-.bestiary-stage {
-  display: block;
-  width: 100%;
-  height: min(44vh, 480px); /* the clip row stays in view at 1600x1000 */
-  touch-action: none; /* the orbit takes the drag and the pinch */
+.bestiary-keys .cap {
+  height: 24px;
 }
-.bestiary-status,
-.bestiary-seal {
-  position: absolute;
-  left: 8px;
-  margin: 0;
-  padding: 4px 8px;
-  font-size: var(--fs-sm);
-  background: var(--ui3d-paper);
-  color: var(--ui3d-ink);
-}
-.bestiary-status:empty {
+.bestiary-keys[hidden],
+.bestiary-hint[hidden] {
   display: none;
 }
-.bestiary-status {
-  bottom: 8px;
+.bestiary-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bestiary-main {
+  display: grid;
+  grid-template-columns: var(--bst-list) minmax(0, 1fr) var(--bst-side);
+  gap: 12px;
+  min-height: 0;
+}
+
+/* the monster list: a dark plate, one 52 px row per model, two groups */
+.bestiary-list {
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 6px 0;
+  background: var(--ui3d-result-plate);
+  border: 1px solid var(--ui3d-result-line);
+  border-radius: 4px;
+  color: var(--ui3d-result-text);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui3d-result-line) transparent;
+}
+.bestiary-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 14px 6px;
+  font: 700 var(--fs-min) var(--font-ui3d);
+  color: var(--ui3d-result-title);
+  border-bottom: 1px solid var(--ui3d-town-picked);
+  margin-bottom: 2px;
+}
+.bestiary-group span {
+  font: 500 var(--fs-min) var(--font);
+  color: var(--ui3d-result-soft);
+}
+.bestiary .bestiary-mon {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  padding: 0 12px 0 22px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ui3d-result-text);
+}
+.bestiary-pic,
+.sheet-face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--ui3d-result-band);
+  border: 1px solid var(--ui3d-result-line);
+  font: 700 22px var(--font-ui3d);
+  color: var(--ui3d-result-soft);
+}
+.bestiary-pic img,
+.sheet-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.bestiary-pic.letter,
+.sheet-face.letter {
+  border-style: dashed;
+}
+.mon-text {
+  display: grid;
+  min-width: 0;
+}
+.mon-name {
+  font: 500 var(--fs) / 1.1 var(--font-ui3d);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mon-meta {
+  font: 500 var(--fs-min) var(--font);
+  color: var(--ui3d-result-soft);
+  white-space: nowrap;
+}
+.mon-meta .ph {
+  color: #e3a596; /* the seal's red, lightened to read on the dark plate (mockup, Nov 29) */
+}
+.bestiary .bestiary-mon[aria-pressed="true"] {
+  background: var(--ui3d-town-picked);
+}
+.bestiary-mon[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  background: var(--ui3d-town-stat);
+}
+.bestiary-mon[aria-pressed="true"] .mon-name {
+  color: var(--ui3d-result-title);
+}
+.bestiary-mon[aria-pressed="true"] .mon-name::before,
+.bestiary-tab[aria-pressed="true"] .tab-name::before,
+.bestiary-clip[aria-pressed="true"] .clip-name::before {
+  content: "✓ ";
+}
+
+/* centre: the version tabs (or the A and B rows), the stage, the playback bar */
+.bestiary-center {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+.bestiary-top {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.bestiary-tabs {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.bestiary-pickers {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.bestiary .bestiary-tab {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 16px 6px 14px;
+}
+.tab-name {
+  font: 700 var(--fs) / 1.1 var(--font-ui3d);
+  white-space: nowrap;
+}
+.tab-kind {
+  font: 500 var(--fs-min) var(--font);
+  color: var(--ui3d-ink-soft);
+  white-space: nowrap;
+}
+.bestiary .bestiary-tab[aria-pressed="true"],
+.bestiary .bestiary-toggle[aria-pressed="true"] {
+  background: var(--ui3d-paper-lit);
+  border: 2px solid var(--ui3d-edge);
+}
+.bestiary .bestiary-toggle {
+  margin-left: auto;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 14px;
+  border-color: var(--ui3d-edge);
+  font: 700 var(--fs) var(--font-ui3d);
+  white-space: nowrap;
+}
+.bestiary-toggle .box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ui3d-edge);
+  border-radius: 3px;
+  font-size: var(--fs-min);
+}
+/* an A or B row: Options' row (option-row.ts), its value in the middle between ◀ ▶ on two lines */
+.bestiary .opt-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  min-height: 56px;
+  padding: 0 10px 0 14px;
+}
+.bestiary .opt-label {
+  font: 700 var(--fs) var(--font-ui3d);
+  color: var(--ui3d-edge);
+}
+.bestiary .opt-value {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px;
+  align-items: center;
+}
+.bestiary .opt-arrow {
+  font-size: var(--fs-min);
+  color: var(--ui3d-ink-soft);
+  text-align: center;
+}
+.bestiary .opt-text {
+  white-space: pre-line;
+  text-align: center;
+  font: 500 var(--fs-min) / 1.2 var(--font);
+  color: var(--ui3d-ink-soft);
+}
+.bestiary .opt-text::first-line {
+  font: 700 var(--fs) var(--font-ui3d);
+  color: var(--ui3d-ink);
+}
+
+/* the stage: the canvas, a transparent button over it (the focus stop the mouse drags), the plates over both */
+.bestiary-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui3d-edge);
+  border-radius: 4px;
+  background: #000;
+}
+.bestiary-canvas,
+.bestiary .bestiary-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* the orbit takes the drag and the pinch */
+}
+.bestiary .bestiary-input {
+  background: none;
+  border: 0;
+  cursor: grab;
+}
+.bestiary-plates {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bestiary-plate {
+  position: absolute;
+  margin: 0;
+  background: color-mix(in srgb, var(--ui3d-result-plate) 88%, transparent);
+  border: 1px solid var(--ui3d-result-line);
+  border-radius: 4px;
+  color: var(--ui3d-result-text);
+}
+.bestiary-who {
+  left: 14px;
+  top: 14px;
+  max-width: 60%;
+  padding: 8px 14px 10px;
+}
+.bestiary .bestiary-who h2 {
+  font: 700 30px / 1.1 var(--font-ui3d);
+  color: var(--ui3d-result-title);
+}
+.bestiary-who > p:not(.bestiary-seal) {
+  margin: 0;
+  font: 500 var(--fs) var(--font-ui3d);
 }
 .bestiary-seal {
-  top: 8px;
-  right: 8px;
+  margin: 8px 0 0;
+  padding: 5px 10px 6px;
+  border-left: 4px solid var(--ui3d-town-down);
+  border-radius: 0 3px 3px 0;
+  background: #2a1714; /* the seal's red, darkened under light text (mockup, Nov 29) */
+  font-size: var(--fs-min);
+}
+.bestiary-seal b {
+  color: #f0b6a8;
+}
+.bestiary-seal.short {
+  left: 64px;
+  top: 14px;
+  margin: 0;
+  border: 1px solid var(--ui3d-result-line);
+  border-left: 4px solid var(--ui3d-town-down);
+  background: #2a1714;
+}
+.bestiary-tech {
+  right: 14px;
+  top: 14px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 16px;
+  padding: 8px 14px;
+  font-size: var(--fs-min);
+}
+.bestiary-tech dt {
+  color: var(--ui3d-result-soft);
+}
+.bestiary-tech dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bestiary-tech dd.diff {
+  color: var(--ui3d-result-title);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bestiary-tech .file {
+  grid-column: 1 / -1;
+  text-align: left;
+  color: var(--ui3d-result-soft);
+  border-top: 1px solid var(--ui3d-town-picked);
+  padding-top: 4px;
+  margin-top: 2px;
+}
+.bestiary-orbit {
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 6px 12px;
+  color: var(--ui3d-result-soft);
+}
+.bestiary-orbit b {
+  color: var(--ui3d-result-text);
+}
+.bestiary-status {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+}
+.bestiary-pane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+}
+.bestiary-pane.pane-1 {
+  left: 50%;
+}
+.bestiary-badge {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--ui3d-paper);
+  color: var(--ui3d-edge);
+  border: 2px solid var(--ui3d-edge);
+  border-radius: 4px;
+  font: 700 24px var(--font-ui3d);
+}
+.bestiary-split {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--ui3d-paper-band);
+}
+.bestiary-sync {
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+/* the playback bar: one parchment row, everything 44 px tall */
+.bestiary-transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--ui3d-paper);
+  border: 1px solid var(--ui3d-paper-band);
+  border-radius: 4px;
+}
+.bestiary .bestiary-step,
+.bestiary .bestiary-play,
+.bestiary .bestiary-repeat {
+  height: 44px;
+  padding: 0 12px;
+  background: var(--ui3d-paper-lit);
+  border-color: var(--ui3d-edge);
+  white-space: nowrap;
+}
+.bestiary .bestiary-step {
+  font-size: 20px;
+}
+.bestiary .bestiary-play {
+  min-width: 112px;
+  background: var(--ui3d-edge);
+  color: var(--ui3d-paper-lit);
+}
+.bestiary .bestiary-repeat[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ui3d-edge);
+}
+.bestiary-repeat[aria-pressed="true"]::before {
+  content: "✓";
+}
+.bestiary-scrub {
+  flex: 1;
+  min-width: 120px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.bestiary-scrub input {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--ui3d-ink);
+}
+.bestiary-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bestiary-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--ui3d-paper-band);
+}
+/* a segmented row (choice()): the speeds and the Rhythm switch, the picked one filled */
+.bestiary .choice {
+  margin: 0;
+}
+.bestiary-speeds .choice-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.bestiary .choice-row {
+  flex-wrap: nowrap;
+  gap: 0;
+  border: 1px solid var(--ui3d-edge);
+  border-radius: 4px;
+}
+.bestiary .choice-row button {
+  height: 42px;
+  min-width: 46px;
+  padding: 0 8px;
+  border: 0;
+  border-left: 1px solid var(--ui3d-paper-band);
+  border-radius: 0;
+}
+.bestiary .choice-row button:first-child {
+  border-left: 0;
+}
+.bestiary .choice-row button[aria-pressed="true"] {
+  background: var(--ui3d-edge);
+  color: var(--ui3d-paper-lit);
+}
+
+/* the right column: the clips, then the game sheet; a model with many clips scrolls its list, the sheet stays whole */
+.bestiary-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.bestiary-anims {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ui3d-paper);
+  border: 1px solid var(--ui3d-paper-band);
+  border-radius: 4px;
+}
+.bestiary .bestiary-anims h3,
+.bestiary .bestiary-sheet h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: 8px 14px;
+  font: 700 var(--fs) var(--font-ui3d);
+}
+.bestiary .bestiary-anims h3 {
+  color: var(--ui3d-edge);
+  background: var(--ui3d-paper-shade);
+  border-bottom: 1px solid var(--ui3d-paper-band);
+}
+.bestiary-anims h3 span,
+.bestiary-sheet h3 span {
+  font: 500 var(--fs-min) var(--font);
+  color: var(--ui3d-ink-soft);
+}
+.bestiary-rate {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ui3d-paper-band);
+}
+.bestiary-rate .choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.bestiary-rate .choice-label {
+  margin: 0;
+}
+.bestiary-rate .choice-row button {
+  min-width: 86px;
+}
+.rate-why {
+  margin: 4px 0 0;
+  color: var(--ui3d-ink-soft);
+}
+.bestiary-clips {
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 4px 6px 8px 16px;
+  scrollbar-width: thin;
+}
+.bestiary-sheet-slot {
+  flex: none;
+}
+.clip-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bestiary .bestiary-clip {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  justify-content: stretch;
+  gap: 6px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px 0 8px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  font: 500 var(--fs) var(--font-ui3d);
+}
+.bestiary-clip + .bestiary-clip {
+  border-top: 1px solid #d9d3bf; /* a hair between paper rows (mockup, Nov 29) */
+}
+.bestiary .bestiary-clip[aria-pressed="true"] {
+  background: var(--ui3d-paper-shade);
+  font-weight: 700;
+}
+.bestiary-clip .ic {
+  font-size: var(--fs-min);
+  color: var(--ui3d-edge);
+}
+.clip-len {
+  font: 500 var(--fs-min) var(--font);
+  color: var(--ui3d-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.bestiary-sheet {
+  background: var(--ui3d-result-plate);
+  border: 1px solid var(--ui3d-result-line);
+  border-radius: 4px;
+  color: var(--ui3d-result-text);
+}
+.bestiary .bestiary-sheet h3 {
+  color: var(--ui3d-result-title);
+  border-bottom: 1px solid var(--ui3d-town-picked);
+}
+.bestiary-sheet h3 span {
+  color: var(--ui3d-result-soft);
+}
+.sheet-empty,
+.sheet-body {
+  margin: 0;
+  padding: 10px 14px 12px;
+}
+.sheet-empty {
+  color: var(--ui3d-result-soft);
+}
+.sheet-empty b {
+  color: var(--ui3d-result-text);
+}
+.sheet-unit {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.sheet-face {
+  width: 64px;
+  height: 64px;
   border: 2px solid var(--ui3d-town-down);
 }
-.bestiary [aria-pressed="true"] {
-  border-color: var(--ui3d-edge);
+.sheet-name {
+  font: 700 var(--fs-lg) / 1.1 var(--font-ui3d);
+  color: var(--ui3d-result-title);
 }
-.bestiary [aria-pressed="true"]::before {
-  content: "✓";
+.sheet-tag {
+  color: var(--ui3d-result-soft);
+}
+.sheet-hp {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.sheet-hp i {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--ui3d-town-hp);
+  border: 1px solid #000;
+}
+.sheet-stats {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto;
+  gap: 2px 12px;
+  margin: 0 0 8px;
+}
+.sheet-stats dt {
+  color: var(--ui3d-result-soft);
+}
+.sheet-stats dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-abil {
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--ui3d-town-picked);
+}
+.sheet-abil li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+.sheet-abil b {
+  font: 700 18px var(--font-ui3d);
+  color: var(--ui3d-result-title);
+}
+.sheet-abil span {
+  color: var(--ui3d-result-soft);
+  white-space: nowrap;
+}
+.sheet-where {
+  margin: 6px 0 0;
+  color: var(--ui3d-result-soft);
+}
+
+/* the footer: the battle's hint line */
+.bestiary-foot {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  border-top: 1px solid var(--ui3d-paper-band);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.bestiary-foot .grow {
+  flex: 1;
+}
+
+/* focus: the battle menu's focused row; never the selection's look, which keeps its ✓ (and the clip's ♪) */
+.bestiary :is(button, input):focus-visible {
+  outline: 3px solid var(--ui3d-town-gold);
+  outline-offset: 1px;
+}
+.bestiary button:focus-visible:not(.bestiary-input, .bestiary-play, .choice-row [aria-pressed="true"]) {
+  background: var(--ui3d-paper-lit);
+  color: var(--ui3d-ink);
+}
+.bestiary .bestiary-mon:focus-visible :is(.mon-name, .mon-meta) {
+  color: var(--ui3d-ink);
+}
+.bestiary .bestiary-input:focus-visible {
+  outline-offset: -3px;
+}
+.bestiary
+  :is(.bestiary-mon, .bestiary-tab, .bestiary-clip, .opt-row, .bestiary-toggle, .bestiary-input):focus-visible::after {
+  content: "▶";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--ui3d-town-gold);
+}
+.bestiary .bestiary-mon:focus-visible::after,
+.bestiary .bestiary-input:focus-visible::after {
+  left: 4px;
 }
